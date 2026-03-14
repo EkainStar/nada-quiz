@@ -93,15 +93,20 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .cp-actions{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin-top:.5rem;}
 
 /* ── Results ── */
-#results{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:clamp(2rem,5vw,3rem) clamp(1rem,4vw,1.5rem);text-align:center;}
+#results{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:flex-start;padding:clamp(2rem,5vw,3rem) clamp(1rem,4vw,1.5rem) 4rem;text-align:center;}
 .rt{font-family:'Playfair Display',serif;font-size:clamp(1.4rem,5vw,2.5rem);font-weight:700;color:var(--cream);margin-bottom:.4rem;}
-.rpct{font-family:'Playfair Display',serif;font-size:clamp(3.5rem,14vw,9rem);font-weight:700;line-height:1;margin:.7rem 0;}
-.rgr{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1rem,2.5vw,1.2rem);color:var(--gold2);margin-bottom:1.4rem;}
-.rbd{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:.9rem;}
-.ri{background:var(--card);border:1px solid var(--bdr);padding:.75rem 1rem;min-width:90px;}
-.rn{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;display:block;}
-.rl{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;}
+.rpct{font-family:'Playfair Display',serif;font-size:clamp(3.5rem,14vw,9rem);font-weight:700;line-height:1;margin:.7rem 0;background:none!important;}
+.final-pct{font-family:'Playfair Display',serif;font-size:clamp(3rem,12vw,7rem);font-weight:700;line-height:1;margin:.5rem 0;}
+.rgr{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1rem,2.5vw,1.2rem);color:var(--gold2);margin:1rem 0 1.4rem;}
+.rbd{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin-bottom:.9rem;}
+.ri{background:var(--card);border:1px solid var(--bdr);padding:.7rem .9rem;min-width:85px;}
+.rn{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;display:block;}
+.rl{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;}
 .round-label{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.2em;margin:1rem 0 .4rem;}
+.round-card{background:var(--card);border:1px solid var(--bdr);border-top:2px solid var(--bdr);padding:.9rem 1rem 1rem;margin:.5rem 0;width:100%;max-width:400px;}
+.round-card-cur{border-top-color:var(--gold);}
+.hdiv-res{width:40px;height:1px;background:linear-gradient(to right,transparent,var(--bdr),transparent);margin:.7rem auto;}
+.final-divider{width:55px;height:1px;background:linear-gradient(to right,transparent,var(--gold),transparent);margin:1.2rem auto .5rem;}
 .btn-re{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:.75rem 2.2rem;font-family:'Playfair Display',serif;font-size:.88rem;cursor:pointer;letter-spacing:.05em;transition:all .2s;text-transform:uppercase;}
 .btn-re:hover{background:var(--gold);color:var(--bg);}
 #retryResultsDiv{margin-top:.5rem;}
@@ -205,8 +210,8 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 <!-- ═══════════════════ CHECKPOINT ═══════════════════ -->
 <div id="checkpoint">
-  <div class="orn">✦ Primera ronda ✦</div>
-  <div class="rt">Ronda completada</div>
+  <div class="orn" id="cpOrn">✦ Ronda completada ✦</div>
+  <div class="rt" id="cpTitle">Ronda completada</div>
   <div class="rpct" id="cpPct"></div>
   <div class="rgr" id="cpGr"></div>
   <div class="cp-score-row">
@@ -214,36 +219,18 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <div class="ri"><span class="rn" style="color:var(--err)" id="cpW">0</span><span class="rl">Incorrectas</span></div>
     <div class="ri"><span class="rn" style="color:var(--gold)" id="cpT">0</span><span class="rl">Total</span></div>
   </div>
-  <p id="cpMsg" style="color:var(--muted);margin-bottom:1.5rem;font-size:.95rem;"></p>
+  <p id="cpMsg" style="color:var(--muted);margin-bottom:1.5rem;font-size:.92rem;"></p>
   <div class="cp-actions">
     <button class="btn-start" onclick="startRetry()">Repasar incorrectas →</button>
-    <button class="btn-re" onclick="skipRetry()">Saltar al resultado →</button>
+    <button class="btn-re" onclick="skipRetry()">Ver resultado final →</button>
   </div>
 </div>
 
 <!-- ═══════════════════ RESULTS ═══════════════════ -->
 <div id="results">
-  <div class="orn">✦ Resultado ✦</div>
+  <div class="orn">✦ Resultado final ✦</div>
   <div class="rt">Cuestionario completado</div>
-
-  <p class="round-label" id="r1Label">Primera ronda</p>
-  <div class="rpct" id="rPct"></div>
-  <div class="rbd">
-    <div class="ri"><span class="rn" style="color:var(--ok)" id="rC">0</span><span class="rl">Correctas</span></div>
-    <div class="ri"><span class="rn" style="color:var(--err)" id="rW">0</span><span class="rl">Incorrectas</span></div>
-    <div class="ri"><span class="rn" style="color:var(--gold)" id="rT">20</span><span class="rl">Total</span></div>
-  </div>
-
-  <div id="retryResultsDiv" style="display:none">
-    <div class="hdiv"></div>
-    <p class="round-label">Repaso de incorrectas</p>
-    <div class="rbd">
-      <div class="ri"><span class="rn" style="color:var(--ok)" id="rRC">0</span><span class="rl">Correctas</span></div>
-      <div class="ri"><span class="rn" style="color:var(--err)" id="rRW">0</span><span class="rl">Incorrectas</span></div>
-      <div class="ri"><span class="rn" style="color:var(--gold)" id="rRT">0</span><span class="rl">Total repaso</span></div>
-    </div>
-  </div>
-
+  <div id="roundsDisplay"></div>
   <div class="rgr" id="rGr"></div>
   <button class="btn-re" onclick="goSplash()">Volver al inicio</button>
 </div>
@@ -623,9 +610,8 @@ const OBRAS_AUTORES = [
 ];
 
 function generateObrasSession() {
-  return shuffle(OBRAS_AUTORES.slice()).map(function(entry) {
-    const authorWorks = OBRAS_AUTORES.filter(e => e.autor === entry.autor);
-    const hasMultipleWorks = authorWorks.length > 1;
+  const obrasQs = OBRAS_AUTORES.map(function(entry) {
+    const hasMultipleWorks = OBRAS_AUTORES.filter(e => e.autor === entry.autor).length > 1;
     const format = Math.random() < 0.5 ? 'abc3' : 'sa';
     let direction;
     if (format === 'sa' && hasMultipleWorks) {
@@ -636,46 +622,26 @@ function generateObrasSession() {
 
     if (format === 'abc3') {
       if (direction === 'work_to_author') {
-        const pool = [...new Set(OBRAS_AUTORES.filter(e => e.autor !== entry.autor).map(e => e.autor))];
+        const pool   = [...new Set(OBRAS_AUTORES.filter(e => e.autor !== entry.autor).map(e => e.autor))];
         const wrongs = shuffle(pool).slice(0, 2);
-        return {
-          type: 'abc3',
-          q: `¿Quién escribió «${entry.obra}»?`,
-          ops: [entry.autor, ...wrongs],
-          correct: entry.autor,
-          e: `«${entry.obra}» fue escrita por ${entry.autor}.`
-        };
+        return { type:'abc3', q:`¿Quién escribió «${entry.obra}»?`, ops:[entry.autor,...wrongs], correct:entry.autor, e:`«${entry.obra}» fue escrita por ${entry.autor}.` };
       } else {
-        const pool = OBRAS_AUTORES.filter(e => e.autor !== entry.autor).map(e => e.obra);
+        const pool   = OBRAS_AUTORES.filter(e => e.autor !== entry.autor).map(e => e.obra);
         const wrongs = shuffle(pool).slice(0, 2);
-        return {
-          type: 'abc3',
-          q: `¿Cuál de estas obras escribió ${entry.autor}?`,
-          ops: [entry.obra, ...wrongs],
-          correct: entry.obra,
-          e: `${entry.autor} escribió «${entry.obra}».`
-        };
+        return { type:'abc3', q:`¿Cuál de estas obras escribió ${entry.autor}?`, ops:[entry.obra,...wrongs], correct:entry.obra, e:`${entry.autor} escribió «${entry.obra}».` };
       }
     } else {
-      // open answer (sa)
       if (direction === 'work_to_author') {
-        return {
-          type: 'sa',
-          q: `¿Quién escribió «${entry.obra}»?`,
-          acc: [entry.autor, entry.autor.toLowerCase()],
-          e: `«${entry.obra}» fue escrita por ${entry.autor}.`
-        };
+        return { type:'sa', q:`¿Quién escribió «${entry.obra}»?`, acc:[entry.autor, entry.autor.toLowerCase()], e:`«${entry.obra}» fue escrita por ${entry.autor}.` };
       } else {
-        // author has single work guaranteed here
-        return {
-          type: 'sa',
-          q: `¿Cuál es la obra de ${entry.autor} que aparece en la lista del temario?`,
-          acc: [entry.obra, entry.obra.toLowerCase()],
-          e: `La obra de ${entry.autor} es «${entry.obra}».`
-        };
+        return { type:'sa', q:`¿Cuál es la obra de ${entry.autor} que aparece en la lista del temario?`, acc:[entry.obra, entry.obra.toLowerCase()], e:`La obra de ${entry.autor} es «${entry.obra}».` };
       }
     }
   });
+
+  // 3 extra random questions from the general SA bank → total 20
+  const extra = shuffle(SA).slice(0, 3).map(q => ({type:'sa', q:q[0], acc:q[1], e:q[2]}));
+  return shuffle([...obrasQs, ...extra]);
 }
 
 // ══════════════════════════════════════════════════════
@@ -688,15 +654,16 @@ const DIFF_CFG = {
   d: {abcd:5, tf:5, sa:10, label:"5 opción múltiple · 5 V/F · 10 escritura"}
 };
 
-let mode     = 'general';
-let diff     = 'f';
-let session  = [];
-let curr     = 0;
-let pts      = 0;
-let phase    = 'main';   // 'main' | 'retry'
-let incorrects = [];
-let mainScore  = null;   // {pts, total}
-let answered   = false;
+let mode            = 'general';
+let diff            = 'f';
+let session         = [];
+let curr            = 0;
+let pts             = 0;
+let roundHistory    = [];   // [{pts, total, label}]
+let roundIncorrects = [];   // incorrects collected in the current round
+let pendingIncorrects = []; // passed from round-end to startRetry
+let originalTotal   = 0;   // questions in the first round (20)
+let answered        = false;
 
 // ══════════════════════════════════════════════════════
 // SPLASH HELPERS
@@ -739,13 +706,13 @@ function norm(s) {
 // ══════════════════════════════════════════════════════
 
 function startQuiz() {
-  // Reset state
-  incorrects = [];
-  pts        = 0;
-  curr       = 0;
-  phase      = 'main';
-  answered   = false;
-  mainScore  = null;
+  roundHistory      = [];
+  roundIncorrects   = [];
+  pendingIncorrects = [];
+  originalTotal     = 0;
+  pts               = 0;
+  curr              = 0;
+  answered          = false;
 
   if (mode === 'obras') {
     session = generateObrasSession();
@@ -761,7 +728,7 @@ function startQuiz() {
   document.getElementById('checkpoint').style.display  = 'none';
   document.getElementById('results').style.display     = 'none';
   document.getElementById('quiz').style.display        = 'block';
-  document.getElementById('scLabel').textContent       = 'Puntos: ';
+  document.getElementById('scLabel').textContent       = 'Ronda 1 · ';
   document.getElementById('scLive').textContent        = '0';
   document.getElementById('retryBadge').style.display  = 'none';
   renderQ();
@@ -774,22 +741,21 @@ function startQuiz() {
 function renderQ() {
   answered = false;
   const q = session[curr], total = session.length;
-  const retrying = phase === 'retry';
-  document.getElementById('qCnt').textContent = retrying
-    ? `Repaso ${curr+1} / ${total}`
-    : `${curr+1} / ${total}`;
-  document.getElementById('pf').style.width = `${(curr/total)*100}%`;
+  const roundNum = roundHistory.length + 1;
+  const isRetry  = roundNum > 1;
+
+  document.getElementById('qCnt').textContent = `${curr+1} / ${total}`;
+  document.getElementById('pf').style.width   = `${(curr/total)*100}%`;
   document.getElementById('btnNext').style.display = 'none';
   document.getElementById('rmsg').style.display    = 'none';
   document.getElementById('rmsg').className        = 'rmsg';
   document.getElementById('expl').style.display    = 'none';
-  document.getElementById('retryBadge').style.display = retrying ? 'block' : 'none';
+  document.getElementById('retryBadge').style.display = isRetry ? 'block' : 'none';
 
   const badge = document.getElementById('qBadge');
   const qText = document.getElementById('qText');
   const qBody = document.getElementById('qBody');
 
-  // ── ABCD (4 opciones) y ABC3 (3 opciones) ──
   if (q.type === 'abcd' || q.type === 'abc3') {
     badge.textContent = '◈ Opción múltiple';
     qText.textContent = q.q;
@@ -811,7 +777,6 @@ function renderQ() {
     qBody.innerHTML = '';
     qBody.appendChild(wrap);
 
-  // ── V / F ──
   } else if (q.type === 'tf') {
     badge.textContent = '◈ Verdadero / Falso';
     qText.textContent = q.q;
@@ -820,7 +785,6 @@ function renderQ() {
       <button class="tf fv" onclick="answerTF(this,false,${q.ans})">✗ Falso</button>
     </div>`;
 
-  // ── RESPUESTA ABIERTA ──
   } else {
     badge.textContent = '◈ Respuesta escrita';
     qText.textContent = q.q;
@@ -887,19 +851,17 @@ function answerSA() {
 }
 
 function showResult(isCorr, expl) {
-  // Track incorrects only during main phase
-  if (!isCorr && phase === 'main') {
-    incorrects.push(session[curr]);
-  }
+  if (!isCorr) roundIncorrects.push(session[curr]);
   const rm = document.getElementById('rmsg');
   rm.textContent = isCorr ? '✓ ¡Correcto!' : '✗ Incorrecto';
   rm.className   = 'rmsg ' + (isCorr ? 'c' : 'w');
   rm.style.display = 'block';
-  document.getElementById('eTxt').textContent     = expl;
-  document.getElementById('expl').style.display   = 'block';
+  document.getElementById('eTxt').textContent   = expl;
+  document.getElementById('expl').style.display = 'block';
   const btn = document.getElementById('btnNext');
   btn.style.display = 'inline-block';
-  btn.textContent   = curr < session.length - 1 ? 'Siguiente →' : (phase === 'retry' ? 'Ver resultado final →' : 'Ver resultado →');
+  const isLast = curr >= session.length - 1;
+  btn.textContent = isLast ? 'Ver resultado →' : 'Siguiente →';
   document.getElementById('scLive').textContent = pts;
 }
 
@@ -911,20 +873,28 @@ function nextQ() {
   answered = false;
   curr++;
   if (curr >= session.length) {
-    if (phase === 'main') {
-      mainScore = { pts: pts, total: session.length };
-      if (incorrects.length > 0) {
-        goCheckpoint();
-      } else {
-        showResults();
-      }
-    } else {
-      // retry complete
-      showResults();
-    }
+    endRound();
   } else {
     renderQ();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function endRound() {
+  const roundNum = roundHistory.length + 1;
+  const label = roundNum === 1 ? 'Ronda 1' : `Repaso ${roundNum - 1}`;
+  roundHistory.push({ pts, total: session.length, label });
+
+  // Store the number of unique questions (first round size) once
+  if (originalTotal === 0) originalTotal = session.length;
+
+  pendingIncorrects = roundIncorrects.slice();
+  roundIncorrects   = [];
+
+  if (pendingIncorrects.length > 0) {
+    goCheckpoint();
+  } else {
+    showResults();
   }
 }
 
@@ -934,31 +904,41 @@ function nextQ() {
 
 function goCheckpoint() {
   document.getElementById('quiz').style.display = 'none';
-  const cp  = document.getElementById('checkpoint');
+  const cp = document.getElementById('checkpoint');
   cp.style.display = 'flex';
 
-  const ms  = mainScore;
-  const pct = Math.round((ms.pts / ms.total) * 100);
-  document.getElementById('cpPct').textContent = pct + '%';
-  document.getElementById('cpPct').style.color = pct >= 75 ? 'var(--gold)' : pct >= 50 ? '#e8a84c' : 'var(--err)';
-  document.getElementById('cpC').textContent   = ms.pts;
-  document.getElementById('cpW').textContent   = ms.total - ms.pts;
-  document.getElementById('cpT').textContent   = ms.total;
-  const n = incorrects.length;
-  document.getElementById('cpMsg').textContent = `Tuviste ${n} pregunta${n > 1 ? 's' : ''} incorrecta${n > 1 ? 's' : ''}. ¡Vamos a repasarlas!`;
+  const cur = roundHistory[roundHistory.length - 1];
+  const pct = Math.round((cur.pts / cur.total) * 100);
+  const col = pct >= 75 ? 'var(--gold)' : pct >= 50 ? '#e8a84c' : 'var(--err)';
+
+  document.getElementById('cpOrn').textContent   = `✦ ${cur.label} ✦`;
+  document.getElementById('cpTitle').textContent = cur.label;
+  document.getElementById('cpPct').textContent   = pct + '%';
+  document.getElementById('cpPct').style.color   = col;
+  document.getElementById('cpC').textContent     = cur.pts;
+  document.getElementById('cpW').textContent     = cur.total - cur.pts;
+  document.getElementById('cpT').textContent     = cur.total;
+
+  const n = pendingIncorrects.length;
+  document.getElementById('cpMsg').textContent =
+    `Tuviste ${n} pregunta${n > 1 ? 's' : ''} incorrecta${n > 1 ? 's' : ''}. ¿Quieres repasarlas?`;
+
   const g = pct >= 90 ? 'Sobresaliente' : pct >= 75 ? 'Notable' : pct >= 60 ? 'Bien' : pct >= 50 ? 'Suficiente' : 'Insuficiente';
   document.getElementById('cpGr').textContent = g;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function startRetry() {
   document.getElementById('checkpoint').style.display = 'none';
   document.getElementById('quiz').style.display       = 'block';
-  phase    = 'retry';
-  session  = incorrects.slice();
+  session  = pendingIncorrects.slice();
   curr     = 0;
   pts      = 0;
   answered = false;
-  document.getElementById('scLabel').textContent = 'Repaso: ';
+  roundIncorrects = [];
+
+  const nextRound = roundHistory.length + 1;
+  document.getElementById('scLabel').textContent = `Repaso ${nextRound - 1} · `;
   document.getElementById('scLive').textContent  = '0';
   renderQ();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -973,51 +953,94 @@ function skipRetry() {
 // RESULTS
 // ══════════════════════════════════════════════════════
 
+function pctColor(p) {
+  return p >= 75 ? 'var(--gold)' : p >= 50 ? '#e8a84c' : 'var(--err)';
+}
+
+function roundBlock(r, isCurrent, cumCorrect, total) {
+  const rp  = Math.round((cumCorrect / total) * 100);
+  const cls = isCurrent ? 'round-card round-card-cur' : 'round-card';
+  return `
+    <div class="${cls}">
+      <p class="round-label" style="margin-top:0">${r.label}</p>
+      <div class="rbd" style="margin-bottom:0">
+        <div class="ri"><span class="rn" style="color:var(--ok)">${r.pts}</span><span class="rl">Correctas</span></div>
+        <div class="ri"><span class="rn" style="color:var(--err)">${r.total - r.pts}</span><span class="rl">Incorrectas</span></div>
+        <div class="ri"><span class="rn" style="color:var(--gold)">${r.total}</span><span class="rl">Preguntas</span></div>
+        <div class="ri"><span class="rn" style="color:${pctColor(rp)}">${rp}%</span><span class="rl">Acumulado</span></div>
+      </div>
+    </div>`;
+}
+
 function showResults() {
-  document.getElementById('quiz').style.display        = 'none';
-  document.getElementById('checkpoint').style.display  = 'none';
+  document.getElementById('quiz').style.display       = 'none';
+  document.getElementById('checkpoint').style.display = 'none';
   const res = document.getElementById('results');
   res.style.display = 'flex';
 
-  const ms  = mainScore;
-  const pct = Math.round((ms.pts / ms.total) * 100);
-  document.getElementById('rPct').textContent = pct + '%';
-  document.getElementById('rPct').style.color = pct >= 75 ? 'var(--gold)' : pct >= 50 ? '#e8a84c' : 'var(--err)';
-  document.getElementById('rC').textContent   = ms.pts;
-  document.getElementById('rW').textContent   = ms.total - ms.pts;
-  document.getElementById('rT').textContent   = ms.total;
+  const h = roundHistory;
+  const n = h.length;
 
-  // Show/hide the "primera ronda" label
-  document.getElementById('r1Label').style.display = phase === 'retry' ? 'block' : 'none';
+  // All rounds displayed, current is last
+  const historic = h.slice(0, -1);
+  const current  = h[n - 1];
 
-  const g = pct >= 90 ? 'Sobresaliente — Dominas la obra'
-          : pct >= 75 ? 'Notable — ¡Muy buen trabajo!'
-          : pct >= 60 ? 'Bien — Sigue repasando'
-          : pct >= 50 ? 'Suficiente — Hay margen de mejora'
+  // For each round, cumulative correct = originalTotal - wrong remaining after that round
+  // Round 1: wrong remaining = round1.total - round1.pts
+  // Round k: wrong remaining = round(k).total - round(k).pts  (repaso only contains previous wrong)
+  // Cumulative correct after round k = originalTotal - wrongRemaining(k)
+  let wrongRemaining = originalTotal;
+  const cumByRound = h.map(r => {
+    wrongRemaining = wrongRemaining - r.pts; // subtract how many we got right this round
+    return originalTotal - wrongRemaining;
+  });
+
+  let html = '';
+
+  historic.forEach((r, i) => {
+    html += roundBlock(r, false, cumByRound[i], originalTotal);
+    html += '<div class="hdiv-res"></div>';
+  });
+
+  // Current round (last)
+  html += roundBlock(current, true, cumByRound[n - 1], originalTotal);
+
+  // Global summary only when multiple rounds
+  const totalRight = cumByRound[n - 1];
+  const finalPct   = Math.round((totalRight / originalTotal) * 100);
+  // Always show big final card at the bottom
+  html += `
+    <div class="final-divider"></div>
+    <div class="round-card round-card-cur" style="padding:1.4rem 1rem 1.5rem;max-width:400px;">
+      <p class="round-label" style="color:var(--gold);opacity:.9;margin-top:0;margin-bottom:.3rem">Resultado final</p>
+      <div class="final-pct" style="color:${pctColor(finalPct)};margin:.3rem 0 .8rem">${finalPct}%</div>
+      <div class="rbd" style="margin-bottom:0">
+        <div class="ri"><span class="rn" style="color:var(--ok)">${totalRight}</span><span class="rl">Correctas</span></div>
+        <div class="ri"><span class="rn" style="color:var(--err)">${originalTotal - totalRight}</span><span class="rl">Incorrectas</span></div>
+        <div class="ri"><span class="rn" style="color:var(--gold)">${originalTotal}</span><span class="rl">Preguntas</span></div>
+      </div>
+    </div>`;
+
+  document.getElementById('roundsDisplay').innerHTML = html;
+
+  const gradePct = finalPct;
+  const g = gradePct >= 90 ? 'Sobresaliente — Dominas la obra'
+          : gradePct >= 75 ? 'Notable — ¡Muy buen trabajo!'
+          : gradePct >= 60 ? 'Bien — Sigue repasando'
+          : gradePct >= 50 ? 'Suficiente — Hay margen de mejora'
           : 'Insuficiente — Vuelve a estudiar el tema';
   document.getElementById('rGr').textContent = g;
-
-  // Retry results
-  const retDiv = document.getElementById('retryResultsDiv');
-  if (phase === 'retry') {
-    retDiv.style.display = 'block';
-    document.getElementById('rRC').textContent = pts;
-    document.getElementById('rRW').textContent = session.length - pts;
-    document.getElementById('rRT').textContent = session.length;
-  } else {
-    retDiv.style.display = 'none';
-  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function goSplash() {
-  document.getElementById('results').style.display    = 'none';
-  document.getElementById('checkpoint').style.display = 'none';
-  document.getElementById('quiz').style.display       = 'none';
-  document.getElementById('splash').style.display     = 'flex';
-  // Reset state for next session
-  phase      = 'main';
-  incorrects = [];
-  mainScore  = null;
+  ['results','checkpoint','quiz'].forEach(id =>
+    document.getElementById(id).style.display = 'none');
+  document.getElementById('splash').style.display = 'flex';
+  roundHistory      = [];
+  roundIncorrects   = [];
+  pendingIncorrects = [];
+  originalTotal     = 0;
 }
 </script>
 </body>
