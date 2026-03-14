@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nada Quiz · Carmen Laforet</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&display=swap');
+
+:root {
+  --bg: #0f0d0b;
+  --card: #1a1714;
+  --card2: #221f1b;
+  --gold: #c9a84c;
+  --gold2: #e8c97a;
+  --cream: #f0e8d5;
+  --muted: #9a8f7e;
+  --correct: #4caf7a;
+  --wrong: #d45f5f;
+  --border: #3a3228;
+  --accent: #8b2635;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--cream);
+  font-family: 'Source Serif 4', serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Background texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse 80% 50% at 20% 20%, rgba(201,168,76,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 80% 80%, rgba(139,38,53,0.06) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app { position: relative; z-index: 1; }
+
+/* ══ SPLASH ══ */
+#splash {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+}
+
+.splash-ornament {
+  color: var(--gold);
+  font-size: 1.2rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+  opacity: 0.7;
+}
+
+.splash-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3.5rem, 10vw, 7rem);
+  font-weight: 700;
+  color: var(--cream);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.splash-subtitle {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: clamp(1rem, 3vw, 1.4rem);
+  color: var(--gold);
+  margin: 0.4rem 0 0.2rem;
+}
+
+.splash-author {
+  font-size: 0.9rem;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 2.5rem;
+}
+
+.divider {
+  width: 80px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold), transparent);
+  margin: 1.5rem auto;
+}
+
+.splash-desc {
+  max-width: 500px;
+  font-size: 0.95rem;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 2rem;
+}
+
+.splash-stats {
+  display: flex;
+  gap: 2rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 3rem;
+}
+
+.stat-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--gold);
+  padding: 1rem 1.5rem;
+  text-align: center;
+  min-width: 110px;
+}
+
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--gold);
+  display: block;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.btn-start {
+  background: var(--gold);
+  color: var(--bg);
+  border: none;
+  padding: 1rem 3rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+
+.btn-start:hover {
+  background: var(--gold2);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(201,168,76,0.3);
+}
+
+/* ══ QUIZ ══ */
+#quiz { display: none; min-height: 100vh; padding: 1.5rem; max-width: 760px; margin: 0 auto; }
+
+.quiz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 0 1.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.quiz-logo {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 1.4rem;
+  color: var(--gold);
+}
+
+.quiz-meta {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.q-counter {
+  font-size: 0.85rem;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+.score-live {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.8rem;
+  font-size: 0.9rem;
+  color: var(--gold2);
+}
+
+.score-live span { font-weight: 600; }
+
+/* Progress bar */
+.progress-wrap {
+  background: var(--border);
+  height: 3px;
+  margin-bottom: 2.5rem;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(to right, var(--gold), var(--gold2));
+  transition: width 0.4s ease;
+}
+
+/* Question card */
+.q-type-badge {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+
+.q-text {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+  line-height: 1.5;
+  color: var(--cream);
+  margin-bottom: 2rem;
+  font-weight: 400;
+}
+
+/* ABCD options */
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.opt-btn {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--cream);
+  padding: 0.9rem 1.2rem;
+  text-align: left;
+  cursor: pointer;
+  font-family: 'Source Serif 4', serif;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  transition: all 0.15s;
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+}
+
+.opt-btn:hover:not(:disabled) {
+  background: var(--card2);
+  border-color: var(--gold);
+  color: var(--gold2);
+}
+
+.opt-key {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  color: var(--gold);
+  min-width: 20px;
+  font-size: 0.95rem;
+}
+
+.opt-btn.correct { background: rgba(76,175,122,0.12); border-color: var(--correct); }
+.opt-btn.wrong   { background: rgba(212,95,95,0.12);  border-color: var(--wrong); }
+.opt-btn.correct .opt-key { color: var(--correct); }
+.opt-btn.wrong   .opt-key { color: var(--wrong); }
+.opt-btn:disabled { cursor: default; }
+
+/* T/F buttons */
+.tf-wrap { display: flex; gap: 1rem; }
+.tf-btn {
+  flex: 1;
+  padding: 1.2rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.05em;
+}
+.tf-btn.true-btn  { background: var(--card); color: #4caf7a; }
+.tf-btn.false-btn { background: var(--card); color: #d45f5f; }
+.tf-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+.tf-btn.correct { background: rgba(76,175,122,0.15); border-color: var(--correct); }
+.tf-btn.wrong   { background: rgba(212,95,95,0.15);  border-color: var(--wrong); }
+.tf-btn:disabled { cursor: default; transform: none !important; }
+
+/* Short answer */
+.sa-wrap { display: flex; flex-direction: column; gap: 1rem; }
+.sa-input {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--cream);
+  padding: 0.9rem 1.2rem;
+  font-family: 'Source Serif 4', serif;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.sa-input:focus { border-color: var(--gold); }
+.sa-input.correct-input { border-color: var(--correct); background: rgba(76,175,122,0.08); }
+.sa-input.wrong-input   { border-color: var(--wrong);   background: rgba(212,95,95,0.08); }
+
+.btn-submit {
+  background: var(--card2);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  padding: 0.75rem 2rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 0.95rem;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  align-self: flex-start;
+  transition: all 0.15s;
+}
+.btn-submit:hover { background: var(--gold); color: var(--bg); }
+
+/* Explanation */
+.explanation {
+  margin-top: 1.5rem;
+  background: var(--card);
+  border-left: 3px solid var(--gold);
+  padding: 1rem 1.2rem;
+  font-size: 0.9rem;
+  color: #c8bda8;
+  line-height: 1.6;
+  display: none;
+}
+.explanation .expl-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+  margin-bottom: 0.4rem;
+  display: block;
+}
+.result-msg {
+  display: none;
+  margin-top: 1rem;
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.result-msg.correct { color: var(--correct); }
+.result-msg.wrong   { color: var(--wrong); }
+
+.btn-next {
+  display: none;
+  margin-top: 1.5rem;
+  background: var(--gold);
+  color: var(--bg);
+  border: none;
+  padding: 0.8rem 2.5rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: all 0.15s;
+}
+.btn-next:hover { background: var(--gold2); transform: translateY(-1px); }
+
+/* ══ RESULTS ══ */
+#results {
+  display: none;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.results-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  font-weight: 700;
+  color: var(--cream);
+  margin-bottom: 0.5rem;
+}
+
+.results-pct {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(4rem, 12vw, 8rem);
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+  margin: 1rem 0;
+}
+
+.results-grade {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 1.4rem;
+  color: var(--gold2);
+  margin-bottom: 2rem;
+}
+
+.results-breakdown {
+  display: flex;
+  gap: 1.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 2.5rem;
+}
+
+.rb-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 1rem 1.5rem;
+  min-width: 130px;
+}
+.rb-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  display: block;
+}
+.rb-num.g { color: var(--correct); }
+.rb-num.r { color: var(--wrong); }
+.rb-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+.btn-retry {
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  padding: 0.9rem 3rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+.btn-retry:hover { background: var(--gold); color: var(--bg); }
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-ornament">✦ Quiz Literario ✦</div>
+  <div class="splash-title">Nada</div>
+  <div class="splash-subtitle">Carmen Laforet, 1945</div>
+  <div class="splash-author">Literatura española · Posguerra</div>
+  <div class="divider"></div>
+  <p class="splash-desc">
+    Pon a prueba tu conocimiento sobre <em>Nada</em>, su autora y el contexto literario de la posguerra española. 
+    Cada sesión selecciona 32 preguntas variadas de un banco de más de 320.
+  </p>
+  <div class="splash-stats">
+    <div class="stat-box"><span class="stat-num">200</span><span class="stat-label">Tipo ABCD</span></div>
+    <div class="stat-box"><span class="stat-num">100</span><span class="stat-label">Verdadero/Falso</span></div>
+    <div class="stat-box"><span class="stat-num">20</span><span class="stat-label">Respuesta corta</span></div>
+    <div class="stat-box"><span class="stat-num">32</span><span class="stat-label">Por sesión</span></div>
+  </div>
+  <button class="btn-start" onclick="startQuiz()">Comenzar cuestionario</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz">
+  <div class="quiz-header">
+    <div class="quiz-logo">Nada Quiz</div>
+    <div class="quiz-meta">
+      <span class="q-counter" id="qCounter">Pregunta 1 / 32</span>
+      <div class="score-live">Puntos: <span id="scoreLive">0</span></div>
+    </div>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div id="qCard">
+    <div class="q-type-badge" id="qTypeBadge"></div>
+    <div class="q-text" id="qText"></div>
+    <div id="qBody"></div>
+    <div class="result-msg" id="resultMsg"></div>
+    <div class="explanation" id="explanation">
+      <span class="expl-label">Explicación</span>
+      <span id="explText"></span>
+    </div>
+    <button class="btn-next" id="btnNext" onclick="nextQuestion()">Siguiente →</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results">
+  <div class="splash-ornament">✦ Resultado Final ✦</div>
+  <div class="results-title">Cuestionario completado</div>
+  <div class="results-pct" id="resPct">0%</div>
+  <div class="results-grade" id="resGrade"></div>
+  <div class="results-breakdown">
+    <div class="rb-item"><span class="rb-num g" id="resCorr">0</span><span class="rb-label">Correctas</span></div>
+    <div class="rb-item"><span class="rb-num r" id="resWrong">0</span><span class="rb-label">Incorrectas</span></div>
+    <div class="rb-item"><span class="rb-num" id="resTotal" style="color:var(--gold)">32</span><span class="rb-label">Total</span></div>
+  </div>
+  <button class="btn-retry" onclick="startQuiz()">Volver a intentarlo</button>
+</div>
+
+</div><!-- #app -->
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  BANCO DE PREGUNTAS
+// ═══════════════════════════════════════════════════════
+
+const abcd = [
+// 1-20 CONTEXTO HISTÓRICO GENERAL
+{q:"¿Qué evento histórico supuso una ruptura profunda en la evolución de la cultura española a finales de los años 30?",ops:["La Primera Guerra Mundial","La Guerra Civil española","La Revolución Industrial","La crisis del 98"],a:1,e:"La Guerra Civil española (1936-1939) supuso una ruptura profunda en la evolución de la cultura española respecto a las corrientes europeas."},
+{q:"¿Cuántos factores clave condicionaron el panorama cultural español tras la Guerra Civil, según el documento?",ops:["Dos","Tres","Cuatro","Cinco"],a:2,e:"El panorama quedó condicionado por cuatro factores clave: aislamiento y censura, desaparición de los modelos, escasez editorial y tendencias escapistas o de exaltación."},
+{q:"¿Qué condición debía cumplir toda obra literaria publicada en España durante el franquismo?",ops:["Ser traducida al castellano","Obtener el plácet eclesial y político","Superar un examen de estilo del régimen","Contar con la aprobación de la RAE"],a:1,e:"Bajo el aislamiento y censura franquistas, cualquier obra necesitaba el plácet eclesial y político."},
+{q:"¿Cuál fue el destino de García Lorca tras la Guerra Civil?",ops:["Exilio a México","Exilio a Francia","Fue fusilado","Permaneció en España en silencio"],a:2,e:"García Lorca fue fusilado; otros miembros de la Generación del 27 como Salinas, Cernuda, Guillén y Alberti partieron al exilio."},
+{q:"¿Qué miembros de la Generación del 27 permanecieron en España?",ops:["Salinas y Cernuda","Guillén y Alberti","Aleixandre y Dámaso Alonso","García Lorca y Rafael Alberti"],a:2,e:"Aleixandre y Dámaso Alonso permanecieron en España, mientras los demás fueron fusilados o marcharon al exilio."},
+{q:"¿En qué países se integraron principalmente los autores exiliados españoles?",ops:["Argentina, Chile y Cuba","Francia, México o Estados Unidos","Reino Unido, Alemania y Suiza","Portugal, Brasil e Italia"],a:1,e:"Los autores exiliados se integraron en Francia, México o Estados Unidos."},
+{q:"¿Cuál era el tema central de los autores exiliados españoles?",ops:["La esperanza en el nuevo régimen","La nostalgia de España y la derrota republicana","La exaltación de los vencedores","El costumbrismo rural"],a:1,e:"Los autores exiliados convirtieron la nostalgia de España y la derrota republicana en sus temas centrales."},
+{q:"¿Qué obras escribió Ramón J. Sender en el exilio (según el documento)?",ops:["Los usurpadores y La colmena","Crónica del alba y Réquiem por un campesino español","El Jarama y La familia de Pascual Duarte","Tiempo de silencio y Nada"],a:1,e:"Ramón J. Sender escribió Crónica del alba y Réquiem por un campesino español."},
+{q:"¿A qué autor del exilio se atribuye la obra 'Los usurpadores'?",ops:["Ramón J. Sender","Juan Goytisolo","Francisco Ayala","Luis Goytisolo"],a:2,e:"Francisco Ayala escribió Los usurpadores, obra mencionada como clave de la literatura del exilio."},
+{q:"¿Qué corriente literaria caracteriza la primera línea original de los años 40 en España?",ops:["Realismo social","Boom hispanoamericano","Tremendismo","Objetivismo"],a:2,e:"La primera línea original de los años 40 es el tremendismo: visión cruda y brutal de la realidad con ambientes rurales sórdidos."},
+{q:"¿Qué novela inaugura el tremendismo en España?",ops:["Nada (1945)","El Jarama (1956)","La familia de Pascual Duarte (1942)","La sombra del ciprés es alargada"],a:2,e:"La familia de Pascual Duarte (1942), de Camilo José Cela, inaugura el tremendismo."},
+{q:"¿Quién es el autor de 'La familia de Pascual Duarte'?",ops:["Miguel Delibes","Carmen Laforet","Camilo José Cela","Ignacio Aldecoa"],a:2,e:"La familia de Pascual Duarte (1942) fue escrita por Camilo José Cela."},
+{q:"¿Qué novela de Miguel Delibes es mencionada como obra clave de los años 40?",ops:["El camino","La colmena","La sombra del ciprés es alargada","Cinco horas con Mario"],a:2,e:"La sombra del ciprés es alargada, de Miguel Delibes, es una de las obras clave de los años 40."},
+{q:"¿Qué dos poetas representan la poesía 'desarraigada' de los años 40?",ops:["García Lorca y Alberti","Blas de Otero y Gabriel Celaya","Aleixandre y Dámaso Alonso","Guillén y Salinas"],a:1,e:"La poesía desarraigada de los años 40 está representada por Blas de Otero y Gabriel Celaya."},
+{q:"¿Cuál era el único referente del pasado que conectaba con los nuevos escritores de los años 40?",ops:["Unamuno","Valle-Inclán","Baroja","Azorín"],a:2,e:"Solo Baroja conecta con las preocupaciones de los nuevos autores de los años 40."},
+{q:"¿Qué institución española otorga el Premio Nadal, relevante para el resurgir de la novela en los 40?",ops:["La Real Academia","La editorial Destino","La Universidad de Barcelona","El Ministerio de Cultura"],a:1,e:"El Premio Nadal (editorial Destino) ayudó a hacer renacer el género novelístico en los años 40."},
+{q:"¿Qué autores renaciaron la novela española en los años 40? (Elige la lista completa)",ops:["Cela, Laforet, Matute, Delibes","Sender, Ayala, Goytisolo, Marsé","García Márquez, Cortázar, Borges, Sábato","Machado, Galdós, Baroja, Unamuno"],a:0,e:"Miguel Delibes, Camilo José Cela, Carmen Laforet y Ana María Matute son los autores que renacen el género."},
+{q:"¿Qué tradición renovadora quedó rota por la guerra?",ops:["El Realismo y el Naturalismo","Las tendencias de Unamuno, Valle-Inclán y los novecentistas","El Modernismo y el Simbolismo","La Generación del 98 y el Krausismo"],a:1,e:"La tradición rota por la guerra: Unamuno, Valle-Inclán y los novecentistas; sus tendencias renovadoras quedaron abandonadas."},
+{q:"¿Qué factores socioeconómicos impulsaron la narrativa de los años 50?",ops:["Las guerras coloniales y la industrialización","Las migraciones campo-ciudad y la incorporación a la ONU en 1955","El desarrollo del turismo y la apertura a Europa","La llegada de inversiones norteamericanas y la televisión"],a:1,e:"Las migraciones campo-ciudad y la incorporación a la ONU en 1955 impulsaron una narrativa de compromiso social."},
+{q:"¿En qué año España se incorporó a la ONU?",ops:["1945","1950","1955","1960"],a:2,e:"España se incorporó a la ONU en 1955, uno de los factores que impulsó el realismo social de los años 50."},
+// 21-40 REALISMO SOCIAL AÑOS 50
+{q:"¿Cuál es el objetivo principal de la generación de escritores de los años 50?",ops:["Experimentar con la forma literaria","Dar testimonio de la realidad española y estimular el cambio social","Exaltar los valores del régimen franquista","Recuperar la tradición clásica española"],a:1,e:"La generación de los 50 surge con objetivos ideológicos, temáticos y formales compartidos: dar testimonio de la realidad española y estimular el cambio social."},
+{q:"¿Cómo actúa el narrador en la técnica del 'objetivismo'?",ops:["Como un cronista histórico imparcial","Como cámara cinematográfica, sin comentar ni implicarse","Como analista psicológico profundo","Como voz omnisciente que conoce el futuro"],a:1,e:"En el objetivismo, el narrador actúa como cámara cinematográfica; no comenta ni se implica."},
+{q:"¿Qué corriente representa el 'máximo objetivismo' según el documento?",ops:["El tremendismo","El realismo crítico","El conductismo","El impresionismo"],a:2,e:"El conductismo es el máximo objetivismo: solo se registra la conducta externa y los diálogos."},
+{q:"¿Cuál es el ejemplo cumbre del conductismo?",ops:["La colmena, de Camilo José Cela","El camino, de Miguel Delibes","Nada, de Carmen Laforet","El Jarama, de Rafael Sánchez Ferlosio"],a:3,e:"El Jarama de Rafael Sánchez Ferlosio es el ejemplo cumbre del conductismo."},
+{q:"¿Qué corriente del realismo social propone una denuncia más directa y analiza desigualdades sociales?",ops:["El objetivismo","El conductismo","El realismo crítico","El tremendismo"],a:2,e:"El realismo crítico ofrece una denuncia más directa y analiza las desigualdades sociales."},
+{q:"¿Qué corriente literaria extranjera influye en el realismo crítico español de los 50?",ops:["El existencialismo francés","La generación perdida norteamericana","El neorrealismo italiano","El surrealismo belga"],a:1,e:"El realismo crítico tiene influencia de la 'generación perdida' norteamericana."},
+{q:"¿Qué influencias españolas tiene la corriente objetivista de los años 50?",ops:["Quevedo, Góngora y Lope de Vega","Baroja, Galdós y Antonio Machado","Unamuno, Valle-Inclán y Azorín","Bécquer, Espronceda y Zorrilla"],a:1,e:"Los precedentes españoles del objetivismo son Baroja, Galdós y Antonio Machado."},
+{q:"¿Cuál de estas obras es de Camilo José Cela y corresponde a los años 50?",ops:["La familia de Pascual Duarte","La colmena","El Jarama","Tiempo de silencio"],a:1,e:"La colmena, de Cela, es una obra clave de los años 50 dentro del realismo social."},
+{q:"¿Qué obra de Miguel Delibes es mencionada para los años 50?",ops:["La sombra del ciprés es alargada","Cinco horas con Mario","El camino","Los santos inocentes"],a:2,e:"El camino, de Miguel Delibes, es la obra clave de los años 50 mencionada en el documento."},
+{q:"¿Qué par de hermanos escritores aparecen entre los autores de los años 50?",ops:["Juan y Luis Goytisolo","Juan y Camilo José Cela","Ana María y Carmen Matute","Delibes e Ignacio Aldecoa"],a:0,e:"Luis Goytisolo y Juan Goytisolo son los dos hermanos autores de los años 50."},
+{q:"¿Qué año marca el inicio de la novela experimental española?",ops:["1955","1960","1962","1968"],a:2,e:"1962 marca el inicio de la novela experimental española, con la superación del realismo."},
+{q:"¿Qué novela española inicia la renovación técnica en 1962?",ops:["La colmena","El Jarama","Nada","Tiempo de silencio"],a:3,e:"Tiempo de silencio, de Luis Martín Santos (1962), marca el inicio de la novela experimental española."},
+{q:"¿Qué elementos revaloriza la novela experimental de los 60?",ops:["La descripción rural y los personajes colectivos","La imaginación, el subjetivismo y los elementos líricos","El conductismo y la descripción objetiva","El relato histórico y el costumbrismo"],a:1,e:"La renovación de los 60 implica la revalorización de lo formal: imaginación, subjetivismo, elementos líricos."},
+{q:"¿Cómo se denomina la corriente narrativa de los autores latinoamericanos en los años 60?",ops:["Realismo mágico","Boom hispanoamericano","Nueva narrativa latinoamericana","Neovanguardia"],a:1,e:"La irrupción del Boom hispanoamericano en los años 60 fue determinante para la renovación de la novela española."},
+{q:"¿Cuál de estos autores NO pertenece al Boom hispanoamericano según el documento?",ops:["Gabriel García Márquez","Julio Cortázar","Rafael Sánchez Ferlosio","Jorge Luis Borges"],a:2,e:"Rafael Sánchez Ferlosio es español, autor de El Jarama. Los del Boom son García Márquez, Cortázar, Borges y Sábato."},
+{q:"¿Cuál fue la novela del peruano Mario Vargas Llosa mencionada en el documento?",ops:["Cien años de soledad","Rayuela","La ciudad y los perros","El túnel"],a:2,e:"La ciudad y los perros, de Mario Vargas Llosa, es la novela del Boom mencionada en el documento."},
+{q:"¿Qué dos escritores españoles de los 60 tuvieron novelas prohibidas por la censura?",ops:["Cela y Delibes","Juan Goytisolo y Juan Marsé","Sánchez Ferlosio y Aldecoa","Matute y Laforet"],a:1,e:"Juan Goytisolo y Juan Marsé son los autores españoles de los 60 que tuvieron novelas prohibidas por la censura."},
+{q:"¿Qué caracteriza la 'novela estructural o experimental' de los 60?",ops:["Personajes arquetípicos y trama lineal","Deconstrucción de acción, personajes, punto de vista, estructura y diálogos","Descripción objetiva y conductista","Ambientes rurales y tremendismo"],a:1,e:"La novela estructural o experimental de los 60 se caracteriza por la deconstrucción de acción, personajes, punto de vista, estructura y diálogos."},
+{q:"¿Qué Ernesto forma parte del Boom hispanoamericano según el documento?",ops:["Ernesto Guevara","Ernesto Cardenal","Ernesto Sábato","Ernesto Sabio"],a:2,e:"Ernesto Sábato es uno de los cuatro autores del Boom hispanoamericano mencionados en el documento."},
+{q:"¿Qué cansancio impulsó la renovación técnica de los años 60?",ops:["El cansancio del tremendismo de los 40","El cansancio de la novela social, desinteresada en la forma","El cansancio del realismo mágico","El cansancio del exilio literario"],a:1,e:"El cansancio de la novela social, desinteresada en la forma, fue uno de los factores que impulsaron la renovación técnica de los 60."},
+// 41-60 BIOGRAFÍA LAFORET
+{q:"¿En qué ciudad nació Carmen Laforet?",ops:["Madrid","Barcelona","Las Palmas de Gran Canaria","Valencia"],a:1,e:"Carmen Laforet nació en Barcelona el 6 de septiembre de 1921."},
+{q:"¿En qué año nació Carmen Laforet?",ops:["1918","1921","1925","1930"],a:1,e:"Carmen Laforet nació el 6 de septiembre de 1921."},
+{q:"¿En qué año y ciudad murió Carmen Laforet?",ops:["2001, Barcelona","2004, Madrid","2004, Barcelona","2000, Madrid"],a:1,e:"Carmen Laforet murió en Madrid el 28 de febrero de 2004."},
+{q:"¿A qué edad escribió Carmen Laforet la novela 'Nada'?",ops:["18 años","20 años","22 años","25 años"],a:2,e:"Carmen Laforet escribió Nada a los 22 años."},
+{q:"¿En qué año se trasladó la familia Laforet a Las Palmas de Gran Canaria?",ops:["1920","1921","1923","1930"],a:2,e:"En 1923 Carmen Laforet se trasladó con su familia a Las Palmas de Gran Canaria."},
+{q:"¿Cuál era la profesión del padre de Carmen Laforet en Las Palmas?",ops:["Médico y periodista","Arquitecto y profesor","Abogado y político","Escritor y editor"],a:1,e:"El padre de Carmen Laforet ejercía como arquitecto y profesor en Las Palmas de Gran Canaria."},
+{q:"¿De dónde era oriunda la madre de Carmen Laforet?",ops:["Barcelona","Las Palmas","Toledo","Madrid"],a:2,e:"La madre de Carmen Laforet era toledana de origen humilde y gran energía espiritual e inteligencia."},
+{q:"¿Qué edad tenía Carmen Laforet cuando murió su madre?",ops:["Siete años","Once años","Quince años","Dieciocho años"],a:1,e:"La madre de Laforet murió cuando Carmen tenía once años, dejando una huella profunda en la escritora."},
+{q:"¿Cómo describe Carmen Laforet a su madrastra?",ops:["Como una segunda madre afectuosa","Como la que confirmó la veracidad de los cuentos de hadas","Como una mujer culta e inspiradora","Como la persona más influyente de su vida"],a:1,e:"Laforet dijo que su madrastra 'confirmó la veracidad de los cuentos de hadas', en alusión a las madrastras maléficas."},
+{q:"¿En qué mes y año regresó Carmen Laforet a Barcelona?",ops:["Julio de 1936","Septiembre de 1939","Enero de 1940","Marzo de 1945"],a:1,e:"En septiembre de 1939 Carmen Laforet regresó a Barcelona, a casa de sus abuelos en la calle Aribau."},
+{q:"¿En qué calle de Barcelona vivió Laforet con sus abuelos y que sirve de escenario a 'Nada'?",ops:["Calle Provença","Calle Aribau","Paseo de Gracia","Calle Valencia"],a:1,e:"La calle Aribau de Barcelona es el escenario de Nada y donde Laforet vivió con sus abuelos al regresar de Las Palmas."},
+{q:"¿Qué carrera universitaria inició Laforet en Barcelona sin terminarla?",ops:["Derecho","Medicina","Filosofía y Letras","Ciencias Políticas"],a:2,e:"Laforet inició la carrera de Filosofía y Letras en Barcelona sin terminarla."},
+{q:"¿Cuántos años después de llegar a Barcelona se trasladó Laforet a Madrid?",ops:["Un año","Dos años","Tres años","Cinco años"],a:2,e:"Tres años después de llegar a Barcelona, Laforet se trasladó a Madrid."},
+{q:"¿Qué distinción obtuvo 'Nada' al publicarse?",ops:["El Premio Cervantes","El primer Premio Nadal","El Premio Nobel de Literatura","El Premio Planeta"],a:1,e:"Nada obtuvo el primer Premio Nadal y fue considerada la mejor novela española contemporánea del momento."},
+{q:"¿Quién elogió 'Nada' y es además la fuente del título y la cita inicial de la novela?",ops:["Azorín","Ramón Sender","Juan Ramón Jiménez","Antonio Machado"],a:2,e:"Nada fue elogiada por Juan Ramón Jiménez, de cuya obra proceden el título y la cita inicial."},
+{q:"¿Qué premio recibió Carmen Laforet en 1948?",ops:["Premio Nadal","Premio Nacional de Literatura","Premio Fastenrath de la Real Academia de la Lengua Española","Premio Menorca de Novela"],a:2,e:"En 1948 Laforet recibió el Premio Fastenrath de la Real Academia de la Lengua Española."},
+{q:"¿Qué novela publicó Laforet en 1952?",ops:["La mujer nueva","La isla y los demonios","La insolación","Puedo contar contigo"],a:1,e:"La isla y los demonios (1952) tiene como protagonista a una adolescente inspirada en su etapa en Las Palmas."},
+{q:"¿Qué dos premios obtuvo 'La mujer nueva' de Laforet?",ops:["Premio Nadal y Premio Fastenrath","Premio Menorca de Novela (1955) y Premio Nacional de Literatura (1956)","Premio Planeta y Premio Nacional","Premio Cervantes y Premio Reina Sofía"],a:1,e:"La mujer nueva obtuvo el Premio Menorca de Novela (1955) y el Premio Nacional de Literatura (1956)."},
+{q:"¿Qué narra 'La mujer nueva' de Laforet?",ops:["La adolescencia en Las Palmas","La conversión religiosa de la protagonista","La guerra civil desde el punto de vista femenino","Una historia de amor en la posguerra"],a:1,e:"La mujer nueva (1955) narra la conversión religiosa de la protagonista."},
+{q:"¿Cuál es el título de la trilogía inacabada iniciada con 'La insolación'?",ops:["Tres mundos sin luz","Tres pasos fuera del tiempo","Tres mujeres y el tiempo","Tiempo sin fronteras"],a:1,e:"La insolación (1963) es el primer tomo de la trilogía inacabada Tres pasos fuera del tiempo."},
+// 61-80 MÁS BIOGRAFÍA
+{q:"¿Cuándo se publicó el segundo tomo de la trilogía 'Tres pasos fuera del tiempo'?",ops:["En vida de Laforet, en 1975","Póstumamente en 2004","En 1963, junto al primero","En 2009, por su hija"],a:1,e:"El 2.º tomo, Al volver la esquina, se publicó póstumamente en 2004."},
+{q:"¿Cómo se titula el segundo tomo de la trilogía 'Tres pasos fuera del tiempo'?",ops:["La ciudad solitaria","Al volver la esquina","La noche sin fin","El camino interior"],a:1,e:"El segundo tomo se titula Al volver la esquina, publicado póstumamente en 2004."},
+{q:"¿Qué es 'Puedo contar contigo' de Carmen Laforet?",ops:["Una novela autobiográfica","Una colección de cuentos","Una correspondencia con Ramón J. Sender","Un libro de viajes"],a:2,e:"Puedo contar contigo (2003) es la correspondencia epistolar entre Laforet y Ramón J. Sender."},
+{q:"¿Cuántas cartas contiene 'Puedo contar contigo'?",ops:["42 cartas","60 cartas","76 cartas","100 cartas"],a:2,e:"Puedo contar contigo recoge 76 cartas entre Laforet y Sender, sobre vida familiar y dificultades de ser mujer escritora."},
+{q:"¿Cuántas novelas cortas escribió Carmen Laforet además de sus novelas principales?",ops:["3","5","7","9"],a:2,e:"Además de sus novelas, Laforet escribió 7 novelas cortas, 22 cuentos, narraciones de viaje y artículos para prensa."},
+{q:"¿Cuántos cuentos escribió Laforet?",ops:["12","17","22","30"],a:2,e:"Carmen Laforet escribió 22 cuentos, además de sus novelas, novelas cortas, narraciones de viaje y artículos."},
+{q:"¿Con quién se casó Carmen Laforet en 1946?",ops:["Con un arquitecto madrileño","Con el periodista y crítico literario Manuel Cerezales","Con un editor barcelonés","Con un diplomático español"],a:1,e:"Carmen Laforet se casó en 1946 con el periodista y crítico literario Manuel Cerezales."},
+{q:"¿Cuántos hijos tuvieron Laforet y Manuel Cerezales?",ops:["Dos","Tres","Cuatro","Cinco"],a:3,e:"Carmen Laforet y Manuel Cerezales tuvieron cinco hijos."},
+{q:"¿En qué año se separaron Carmen Laforet y Manuel Cerezales?",ops:["1960","1965","1970","1975"],a:2,e:"Carmen Laforet y Manuel Cerezales se separaron en 1970."},
+{q:"¿A qué escritor latinoamericano se compara el alejamiento de la vida pública de Laforet?",ops:["Gabriel García Márquez","Mario Vargas Llosa","Juan Rulfo","Julio Cortázar"],a:2,e:"El alejamiento de Laforet de la vida pública fue comparado al del mexicano Juan Rulfo."},
+{q:"¿Qué enfermedad afectó a Laforet en sus últimos años?",ops:["Una enfermedad degenerativa que la dejó sin habla","Una enfermedad cardíaca que la mantuvo hospitalizada","Una ceguera progresiva","Una parálisis que la inmovilizó"],a:0,e:"Una enfermedad degenerativa dejó a Carmen Laforet sin habla en sus últimos años."},
+{q:"¿Qué hija de Carmen Laforet publicó 'Música Blanca' en 2009?",ops:["Carmen Cerezales","Cristina Cerezales","Laura Cerezales","Ana Cerezales"],a:1,e:"En 2009, la hija Cristina Cerezales publicó Música Blanca, un diálogo sin palabras con su madre a través de la memoria."},
+{q:"¿Qué es 'Música Blanca' de Cristina Cerezales?",ops:["Una biografía oficial de su madre","Un diálogo sin palabras con su madre a través de la memoria","Una recopilación de la obra completa de Laforet","Una novela inspirada en Nada"],a:1,e:"Música Blanca (2009) es un diálogo sin palabras de Cristina Cerezales con su madre, a través de la memoria."},
+{q:"¿Qué tipo de temas se tratan en la correspondencia de 'Puedo contar contigo'?",ops:["Política española y literatura universal","Vida familiar, dificultades de ser mujer escritora e inseguridades ante la obra","Historia de la posguerra y exilio","Religión y espiritualidad"],a:1,e:"Las 76 cartas de Puedo contar contigo tratan sobre vida familiar, dificultades de ser mujer escritora e inseguridades ante su obra."},
+{q:"¿Qué novela de Laforet tiene como protagonista a una adolescente inspirada en su etapa en Las Palmas?",ops:["La mujer nueva","La insolación","La isla y los demonios","Puedo contar contigo"],a:2,e:"La isla y los demonios (1952) tiene como protagonista a una adolescente inspirada en la etapa de Laforet en Las Palmas de Gran Canaria."},
+{q:"¿En qué fecha exacta nació Carmen Laforet?",ops:["15 de marzo de 1921","6 de septiembre de 1921","3 de enero de 1921","28 de febrero de 1921"],a:1,e:"Carmen Laforet nació el 6 de septiembre de 1921 en Barcelona."},
+{q:"¿Cuál fue la profesión de Manuel Cerezales, marido de Laforet?",ops:["Arquitecto y catedrático","Médico y escritor","Periodista y crítico literario","Abogado y político"],a:2,e:"Manuel Cerezales era periodista y crítico literario."},
+{q:"¿Por qué medios se conoce que Laforet elogiaba a Juan Ramón Jiménez?",ops:["Por la dedicatoria de Nada","Porque de su obra proceden el título y la cita inicial de Nada","Por los prólogos que él escribió","Por las cartas que se conservan entre ambos"],a:1,e:"La conexión entre Laforet y Juan Ramón Jiménez se evidencia en que de su obra proceden el título y la cita inicial de Nada."},
+{q:"¿Quién más, además de Juan Ramón Jiménez, elogió 'Nada' según el documento?",ops:["Sender y Azorín","Cela y Delibes","Unamuno y Baroja","Goytisolo y Marsé"],a:0,e:"Además de Juan Ramón Jiménez, Nada fue elogiada por Ramón Sender y Azorín."},
+{q:"¿En qué año se publicó 'La insolación'?",ops:["1955","1960","1963","1970"],a:2,e:"La insolación se publicó en 1963 y es el primer tomo de la trilogía inacabada Tres pasos fuera del tiempo."},
+// 81-100 ARGUMENTO Y ESTRUCTURA DE NADA
+{q:"¿Cuál es el nombre de la protagonista de 'Nada'?",ops:["Ena","Gloria","Margarita","Andrea"],a:3,e:"La protagonista y narradora de Nada se llama Andrea."},
+{q:"¿Para qué llega Andrea a Barcelona al inicio de 'Nada'?",ops:["Para buscar trabajo","Para estudiar Filosofía y Letras","Para reunirse con su novio","Para huir de la guerra"],a:1,e:"Andrea llega a Barcelona para estudiar Filosofía y Letras y se instala en casa de sus abuelos en la calle Aribau."},
+{q:"¿Cómo era el hogar de la calle Aribau cuando llega Andrea?",ops:["Un hogar próspero y acogedor","Un espacio deprimente habitado por personajes desequilibrados","Una pensión estudiantil llena de jóvenes","Un piso vacío recién heredado"],a:1,e:"Lo que fue un hogar próspero es ahora un espacio deprimente habitado por personajes desequilibrados."},
+{q:"¿Cómo termina el destino del tío Román en 'Nada'?",ops:["Se va a vivir al extranjero","Acaba en prisión","Se suicida","Se casa con Ena"],a:2,e:"El oscuro destino del tío Román acaba con su suicidio al término del relato."},
+{q:"¿Con quién se marcha Andrea a Madrid al final de la novela?",ops:["Con Pons","Con Román","Con su abuela","Con Ena"],a:3,e:"Al término del curso, Andrea abandona Barcelona para irse a Madrid con Ena."},
+{q:"¿Cuántas partes tiene la estructura de 'Nada'?",ops:["Dos","Tres","Cuatro","Cinco"],a:1,e:"Nada se divide en tres partes, que corresponden a distintos momentos del curso académico."},
+{q:"¿Qué capítulos abarca la primera parte de 'Nada'?",ops:["Cap. I-V","Cap. I-IX","Cap. I-XII","Cap. I-XV"],a:1,e:"La 1.ª parte abarca los capítulos I al IX (octubre-febrero): vida en la calle Aribau."},
+{q:"¿Qué acontecimiento cierra la primera parte de 'Nada'?",ops:["El suicidio de Román","La marcha de Angustias al convento","La llegada de Andrea a Barcelona","La relación de Ena con Román"],a:1,e:"La primera parte termina cuando Angustias parte al convento."},
+{q:"¿Qué meses corresponden a la segunda parte de 'Nada'?",ops:["Octubre-Febrero","Marzo-Junio","Julio-Septiembre","Enero-Marzo"],a:1,e:"La 2.ª parte abarca los capítulos X al XVIII, de marzo a junio, con la apertura al exterior universitario."},
+{q:"¿Qué relaciones nuevas forja Andrea en la segunda parte de 'Nada'?",ops:["Se enamora de Román","Conoce a Pons y a Ena en la universidad","Se reconcilia con Angustias","Vuelve con su familia a Madrid"],a:1,e:"En la segunda parte Andrea abre su mundo exterior con la universidad, y forja amistad con Ena y Pons."},
+{q:"¿Qué revela la tercera parte de 'Nada'?",ops:["La infancia de Andrea en Las Palmas","El pasado de la madre de Ena con Román","El origen de la fortuna de los abuelos","La verdad sobre la guerra de Juan y Román"],a:1,e:"La tercera parte revela el pasado de la madre de Ena con Román, desencadenando el final."},
+{q:"¿Con qué objeto se suicida Román?",ops:["Con un arma de fuego","Con una cuchilla de afeitar","Con veneno","Con una cuerda"],a:1,e:"Román se suicida con una cuchilla de afeitar en la tercera parte de la novela."},
+{q:"¿Cuántos capítulos tiene 'Nada' en total?",ops:["XX capítulos","XXII capítulos","XXV capítulos","XXX capítulos"],a:2,e:"Nada tiene XXV capítulos (25), divididos en tres partes."},
+{q:"¿Qué meses comprende la tercera parte de 'Nada'?",ops:["Enero-Marzo","Abril-Junio","Julio-Septiembre","Octubre-Diciembre"],a:2,e:"La tercera parte abarca los capítulos XIX al XXV, de julio a septiembre."},
+{q:"¿Qué relación mantiene Andrea con Pons en la novela?",ops:["Son primos","Son pareja sentimental","Es una amistad universitaria","Son compañeros de piso"],a:2,e:"Pons es una amistad universitaria de Andrea, parte de las relaciones que forja fuera de la calle Aribau."},
+{q:"¿Cuál es el verdadero ambiente de la calle Aribau según la novela?",ops:["Un hogar acogedor de posguerra","Un ambiente deprimente y opresivo con personajes desequilibrados","Un refugio intelectual burgués","Un piso de estudiantes alegre y bohemio"],a:1,e:"La casa de la calle Aribau es un espacio deprimente y opresivo, lo que fue un hogar próspero convertido en un antro de personajes desequilibrados."},
+{q:"¿Qué tipo de amistades forma Andrea principalmente fuera de la calle Aribau?",ops:["Amigos del barrio obrero","Amistades universitarias, especialmente con Ena y Pons","Vecinos de la calle Aribau","Compañeros de trabajo"],a:1,e:"Las amistades universitarias —especialmente con Ena y Pons— representan el mundo exterior de Andrea."},
+{q:"¿Qué período académico recorre la acción completa de 'Nada'?",ops:["1938-1939","1939-1940","1940-1941","1941-1942"],a:1,e:"La acción de Nada transcurre durante el curso académico 1939-1940."},
+{q:"¿Cuáles son las 'tensiones familiares en aumento' que se mencionan en la segunda parte?",ops:["Disputas sobre herencia económica","Los conflictos entre Juan, Román, Gloria y demás habitantes de Aribau","Discusiones sobre el retorno al pueblo","Problemas laborales del tío Juan"],a:1,e:"La segunda parte muestra la apertura al exterior de Andrea, pero también las tensiones familiares en aumento en el hogar de la calle Aribau."},
+{q:"¿Qué ocurre con Ena antes del suicidio de Román?",ops:["Ena muere en un accidente","Ena se reconcilia con Román","Ena huye a Madrid","Ena se casa con Pons"],a:2,e:"En la tercera parte, Ena huye a Madrid y poco después Román se suicida."},
+// 101-120 TEMAS Y NARRADOR
+{q:"¿Cuál es el tema central y recurrente de 'Nada' según el análisis?",ops:["La guerra civil española","La búsqueda de la libertad y emancipación femenina","El conflicto de clases sociales","La religión y la moral católica"],a:1,e:"La búsqueda de la libertad y emancipación femenina es el tema central y recurrente de Nada."},
+{q:"¿En qué capítulo se incluye la confesión de Margarita sobre su visión de la emancipación?",ops:["Capítulo X","Capítulo XVI","Capítulo XIX","Capítulo XXV"],a:2,e:"El capítulo XIX incluye la confesión de Margarita sobre su visión de la emancipación."},
+{q:"¿Qué actitud tiene la novela hacia el matrimonio y el amor romántico?",ops:["Los ensalza como valores fundamentales","Los rechaza y los critica","Los ve como meros convenios sociales","Los ignora completamente"],a:1,e:"Uno de los temas de Nada es la lucha contra los patrones sociales, incluyendo el rechazo del matrimonio y el amor romántico."},
+{q:"¿Qué sociedad retrata principalmente 'Nada'?",ops:["La sociedad madrileña de los años 50","La sociedad catalana de posguerra bajo la represión franquista","La burguesía vasca del siglo XIX","La clase obrera barcelonesa de los años 30"],a:1,e:"Nada retrata la sociedad catalana de posguerra y la represión franquista."},
+{q:"¿Qué papel tiene la amistad en 'Nada' según el análisis temático?",ops:["Es un tema secundario y decorativo","Es una tabla de salvación frente al entorno hostil","Es fuente de conflictos y traiciones","Es irrelevante para la protagonista"],a:1,e:"La amistad actúa como tabla de salvación frente al entorno hostil en Nada."},
+{q:"¿Qué tipo de violencia aparece como tema en 'Nada'?",ops:["Violencia bélica externa","Violencia doméstica y tiranía psicológica","Violencia urbana y delincuencia","Violencia política y represión directa"],a:1,e:"La violencia doméstica y la tiranía psicológica son temas de Nada, junto con la Guerra Civil como trauma colectivo."},
+{q:"¿Cuántos capítulos mencionados explícitamente abordan el tema de la emancipación femenina?",ops:["3","5","7","9"],a:1,e:"Los capítulos I, X, XVIII, XX y XXV abordan el tema de la búsqueda de la libertad y emancipación femenina (5 capítulos mencionados)."},
+{q:"¿Qué tipo de narradora es Andrea en 'Nada'?",ops:["Omnisciente en tercera persona","Heterediegética","Homodiegética en primera persona","Objetivista conductista"],a:2,e:"Andrea es una narradora homodiegética en primera persona: narra su propia historia."},
+{q:"¿Desde qué posición temporal narra Andrea su historia?",ops:["En tiempo real, según ocurren los hechos","Desde un punto posterior a los hechos, generando distancia reflexiva","Desde el futuro, anticipando los finales","Desde el pasado, justo antes de que ocurran"],a:1,e:"Andrea narra desde un punto posterior a los hechos, lo que genera distancia reflexiva."},
+{q:"¿Cómo se percibe a Andrea en la novela?",ops:["Como protagonista activa y resolutiva","Como heroína romántica","Como observadora pasiva, 'la chica rara'","Como antagonista del grupo familiar"],a:2,e:"Andrea actúa como observadora pasiva; es llamada 'la chica rara'."},
+{q:"¿En qué capítulos se ofrecen los escasos datos físicos sobre Andrea?",ops:["Cap. I y X","Cap. XIII y XVIII","Cap. III y XX","Cap. V y XXV"],a:1,e:"Los pocos datos físicos sobre Andrea aparecen apenas en los capítulos XIII y XVIII."},
+{q:"¿Qué recurso temporal permite a Andrea evocar veranos anteriores en Aribau antes de la guerra?",ops:["Prolepsis","Elipsis","Analepsis","Raccord"],a:2,e:"Las analepsis (recuerdos de veranos anteriores en Aribau, antes de la guerra) son parte del tiempo narrativo."},
+{q:"¿Qué recurso temporal delata que la escritura es posterior a la estancia de Andrea en Barcelona?",ops:["Analepsis","Prolepsis","Raccord narrativo","Descripción futura"],a:1,e:"Las prolepsis delatan una escritura posterior a la estancia, presentes en los capítulos V, X, XII, XVIII y XIX."},
+{q:"¿Qué simbolizan los espacios interiores de 'Nada' como la casa Aribau?",ops:["Libertad y esperanza","Opresión y frustración","Refugio y seguridad","Prosperidad y confort"],a:1,e:"Los espacios interiores (casa Aribau, cuarto de baño de Andrea) simbolizan opresión y frustración."},
+{q:"¿Qué simbolizan los espacios exteriores como la universidad y las calles de Barcelona?",ops:["Peligro y caos","Opresión social","Libertad y esperanza","Nostalgia y melancolía"],a:2,e:"Los espacios exteriores (universidad, calle, barrios de Barcelona) simbolizan libertad y esperanza."},
+{q:"¿Qué cuarto interior específico de Andrea se menciona como símbolo de opresión?",ops:["Su dormitorio en Aribau","El salón familiar","El cuarto de baño de Andrea","La cocina de la casa"],a:2,e:"El cuarto de baño de Andrea, junto a la casa Aribau, representa la opresión y la frustración."},
+{q:"¿En qué capítulos aparecen las prolepsis que delatan escritura posterior a la estancia?",ops:["II, IV, VIII, XIV, XX","V, X, XII, XVIII, XIX","I, IX, XV, XXI, XXV","III, VII, XI, XVI, XXII"],a:1,e:"Las prolepsis se localizan en los capítulos V, X, XII, XVIII y XIX."},
+{q:"¿Qué tipo de Barcelona experimenta Andrea como espacio de libertad?",ops:["Solo el barrio burgués de Pedralbes","Solo el Raval y barrios marginales","Tanto el barrio burgués como el marginal de Barcelona","Solo el Ensanche universitario"],a:2,e:"Andrea explora tanto el barrio burgués como el marginal de Barcelona como espacios de libertad y esperanza."},
+{q:"¿Cuál es la función narrativa de la 'elusión narrativa' en 'Nada'?",ops:["Simplificar la trama para centrarse en el tema principal","Crear intrigas secundarias que no se resuelven del todo, manteniendo el interés","Acelerar el ritmo narrativo y eliminar detalles superfluos","Suprimir el punto de vista del narrador"],a:1,e:"La elusión narrativa en Nada mantiene el interés mediante intrigas secundarias que no se resuelven completamente."},
+{q:"¿Qué preguntas sin respuesta plantea la elusión narrativa de 'Nada'?",ops:["¿Quién era la abuela de Andrea? ¿Por qué murió su madre?","¿Qué papel tuvo Román en la guerra? ¿Qué relaciones sentimentales tenía? ¿Qué fue de Andrea después?","¿Cómo consiguió Andrea su plaza universitaria? ¿Qué pasó con Pons?","¿Por qué Angustias entró al convento? ¿Dónde estaba el abuelo?"],a:1,e:"Las intrigas sin resolver incluyen el papel de Román en la guerra, sus relaciones sentimentales, y el destino de Andrea tras Barcelona."},
+// 121-140 PERSONAJES
+{q:"¿Cuál es el personaje masculino de mayor peso en 'Nada'?",ops:["Juan","El abuelo","Pons","Román"],a:3,e:"Román es el personaje masculino de mayor peso en Nada: figura oscura y manipuladora."},
+{q:"¿Cómo se describe a Román en 'Nada'?",ops:["Figura noble y protectora","Figura oscura y manipuladora","Personaje débil e irrelevante","Joven idealista y romántico"],a:1,e:"Román es una figura oscura y manipuladora, el tío violinista de Andrea."},
+{q:"¿Cuál es el oficio de Román en la novela?",ops:["Poeta","Violinista","Pintor","Médico"],a:1,e:"Román es el tío violinista de Andrea, el personaje masculino de mayor peso en la novela."},
+{q:"¿Cómo se describe a Juan en comparación con Román?",ops:["Más sofisticado y menos brutal","Más brutal y menos sofisticado que él","Igual de oscuro pero más inteligente","Más amable y tolerante"],a:1,e:"Juan, hermano de Román, es más brutal y menos sofisticado que él."},
+{q:"¿Qué hace el personaje de Angustias al final de la primera parte?",ops:["Se casa con un burgués","Entra al convento","Se va a vivir a Madrid","Muere de enfermedad"],a:1,e:"Angustias parte al convento al final de la primera parte de la novela."},
+{q:"¿Cuál es la característica principal de los personajes femeninos de 'Nada'?",ops:["Son arquetipos planos y poco definidos","Están mejor trazados que los masculinos con finos matices psicológicos","Son idénticos en personalidad y función","Son irrelevantes para el desarrollo de la trama"],a:1,e:"Los personajes femeninos están mejor trazados que los masculinos, con finos matices psicológicos."},
+{q:"¿Quiénes son los personajes femeninos mencionados en el análisis de 'Nada'?",ops:["Andrea, Ena, Carmen, Josefa, Lola","Gloria, tía Angustias, la Abuela, la criada, Margarita y Ena","Ana, María, Isabel, Carmen y Dolores","Gloria, Carmen, Pilar, Rosa y Josefina"],a:1,e:"Los personajes femeninos son: Gloria, tía Angustias, la Abuela, la criada, Margarita y Ena."},
+{q:"¿Cuál es la función de Ena en la novela?",ops:["Antagonista de Andrea","Mejor amiga de Andrea y personaje clave en la resolución","Criada de la familia Aribau","Amante secreta de Román"],a:1,e:"Ena es la mejor amiga universitaria de Andrea y un personaje central en la resolución de la trama."},
+{q:"¿Qué revela la tercera parte sobre la madre de Ena?",ops:["Que fue esposa de Juan","Que tuvo un pasado con Román","Que era pariente lejana de Andrea","Que era hermana de Angustias"],a:1,e:"La tercera parte revela el pasado de la madre de Ena con Román, lo que precipita el final de la novela."},
+{q:"¿Cuáles son los dos hermanos que habitan en la calle Aribau?",ops:["Pons y Román","Juan y Román","Román y Pedro","Juan y Carlos"],a:1,e:"Juan y Román son los dos hermanos que conviven en la casa de la calle Aribau."},
+{q:"¿Qué recurso usa Laforet para degradar a los personajes antipáticos en las descripciones?",ops:["La ironía y el humor negro","La animalización","El hipérbole y la caricatura","El sarcasmo verbal"],a:1,e:"El expresionismo de Laforet deforma los rasgos de los personajes antipáticos mediante la animalización como recurso de degradación."},
+{q:"¿Qué papel tiene Gloria en la casa de la calle Aribau?",ops:["Es la amante de Román","Es la mujer de Juan","Es la criada de la abuela","Es la amiga de Angustias"],a:1,e:"Gloria es la mujer de Juan, uno de los personajes femeninos con finos matices psicológicos."},
+{q:"¿Por qué Andrea es llamada 'la chica rara'?",ops:["Por su forma de vestir estrafalaria","Por su actitud observadora y pasiva frente a la realidad","Por sus ideas políticas radicales","Por su incapacidad para el estudio"],a:1,e:"Andrea es llamada 'la chica rara' por su actitud de observadora pasiva ante el entorno familiar caótico."},
+{q:"¿Qué parentesco tiene Margarita con el resto de personajes?",ops:["Es la madre de Ena","Es la tía de Andrea","Es la amante de Román","Es la criada de la familia"],a:0,e:"Margarita es la madre de Ena, y en el capítulo XIX confiesa su visión de la emancipación."},
+{q:"¿Qué es el personaje de 'la criada' en la casa de Aribau?",ops:["Uno de los personajes femeninos mencionados en el análisis","La protagonista de un relato paralelo","La madre adoptiva de Andrea","Un personaje simbólico sin nombre propio"],a:0,e:"La criada es uno de los personajes femeninos de Nada, mencionada entre los de mayor fineza psicológica."},
+{q:"¿Cómo se llama la tía de Andrea que parte al convento?",ops:["Gloria","Margarita","Angustias","Ena"],a:2,e:"La tía Angustias parte al convento al final de la primera parte de la novela."},
+{q:"¿Qué relación tiene Pons con Andrea?",ops:["Es su primo","Es un amigo universitario","Es el novio de Ena","Es el hijo de los vecinos de Aribau"],a:1,e:"Pons es una amistad universitaria de Andrea, parte de sus relaciones fuera de la calle Aribau."},
+{q:"¿Qué tipo de 'pasado' comparte la madre de Ena con Román?",ops:["Una deuda económica sin saldar","Una historia sentimental o romántica","Una militancia política conjunta","Una amistad de infancia"],a:1,e:"La madre de Ena tuvo un pasado romántico/sentimental con Román, que se revela en la tercera parte."},
+{q:"¿Cuál es la diferencia principal entre Román y Juan en cuanto a su carácter?",ops:["Román es honesto; Juan, mentiroso","Román es sofisticado y oscuro; Juan es más brutal y menos sofisticado","Román es bondadoso; Juan es cruel","Román es cobarde; Juan es valiente"],a:1,e:"Román es una figura oscura y sofisticada; Juan es su hermano más brutal y menos sofisticado."},
+{q:"¿Qué característica de la abuela se destaca en el análisis de personajes?",ops:["Su dureza y crueldad con Andrea","Forma parte de los personajes femeninos mejor trazados","Su desaparición prematura de la trama","Su rol como antagonista principal"],a:1,e:"La Abuela es uno de los personajes femeninos con finos matices psicológicos, mejor trazados que los masculinos."},
+// 141-160 ESTILO Y FORMA
+{q:"¿Cómo se define la prosa de 'Nada' en cuanto a estilo?",ops:["Barroca, retórica y compleja","Sencilla, natural y sobria","Experimental y vanguardista","Romántica y exaltada"],a:1,e:"La prosa de Nada es sencilla, natural y sobria, especialmente en los diálogos."},
+{q:"¿Qué característica tienen los diálogos de 'Nada'?",ops:["Son literarios y artificiosos","Reflejan el habla coloquial","Están escritos en verso","Son en su mayoría monólogos interiores"],a:1,e:"Los diálogos de Nada reflejan el habla coloquial, contribuyendo a la naturalidad de la prosa."},
+{q:"¿Qué técnica descriptiva implica que Andrea transmite su percepción subjetiva, no la realidad objetiva?",ops:["Expresionismo","Conductismo","Impresionismo","Naturalismo"],a:2,e:"El impresionismo en Nada hace que Andrea transmita su percepción subjetiva, y que la ciudad y sus edificios adquieran valor simbólico."},
+{q:"¿Qué técnica descriptiva consiste en la deformación de rasgos de los personajes antipáticos?",ops:["Impresionismo","Naturalismo","Expresionismo","Simbolismo"],a:2,e:"El expresionismo implica la deformación de rasgos mediante la animalización como recurso de degradación."},
+{q:"¿Qué recurso convierte a los edificios y la ciudad en elementos simbólicos en 'Nada'?",ops:["El conductismo objetivo","El impresionismo subjetivo de Andrea","La omnisciencia del narrador","El estilo naturalista"],a:1,e:"Gracias al impresionismo, la ciudad y sus edificios adquieren valor simbólico al ser filtrados por la percepción subjetiva de Andrea."},
+{q:"¿Qué figuras retóricas abundan en los fragmentos narrativos de 'Nada'?",ops:["Onomatopeyas, anáforas y polisíndeton","Sinestesias, personificaciones, metáforas y comparaciones","Hipérboles, aliteraciones y paradojas","Alegorías, símbolos y emblemas"],a:1,e:"En los fragmentos narrativos abundan sinestesias, personificaciones, metáforas y comparaciones."},
+{q:"¿Sigue 'Nada' la estructura narrativa lineal clásica de inicio-nudo-desenlace?",ops:["Sí, completamente","Parcialmente en algunos capítulos","No, no sigue esa estructura lineal clásica","Sí, pero con un desenlace abierto"],a:2,e:"La novela no sigue la estructura lineal clásica (inicio-nudo-desenlace), aunque mantiene el interés mediante la elusión narrativa."},
+{q:"¿Qué figura retórica consiste en mezclar percepciones de diferentes sentidos?",ops:["Metáfora","Personificación","Sinestesia","Anáfora"],a:2,e:"La sinestesia mezcla percepciones de diferentes sentidos y es una de las figuras más usadas en los fragmentos narrativos de Nada."},
+{q:"¿Qué figuras retóricas dotan de vida a objetos o animales inanimados en 'Nada'?",ops:["Metáforas","Personificaciones","Comparaciones","Hipérboles"],a:1,e:"Las personificaciones son una de las figuras retóricas abundantes en los fragmentos narrativos de Nada."},
+{q:"¿Cuál de estas describe mejor la técnica expresionista en los personajes antipáticos de 'Nada'?",ops:["Se les describe con rasgos angélicos e idealizados","Se les asimila a animales para degradarlos","Se les presenta con monólogos interiores","Se les silencia o ignora en la narración"],a:1,e:"El expresionismo en Nada implica la animalización como recurso de degradación de los personajes antipáticos."},
+{q:"¿Qué efecto produce la 'elusión narrativa' en el lector?",ops:["Claridad y resolución de todos los enigmas","Mantiene el interés por intrigas secundarias sin resolver del todo","Accelera el ritmo y concluye la trama con rapidez","Genera aburrimiento al no resolver ningún conflicto"],a:1,e:"La elusión narrativa mantiene el interés del lector mediante intrigas secundarias que no se resuelven del todo."},
+{q:"¿Cómo se llama el recurso narrativo de comparar dos elementos usando 'como' o 'tal como'?",ops:["Metáfora","Sinestesia","Comparación","Personificación"],a:2,e:"Las comparaciones son una de las figuras retóricas que abundan en los fragmentos narrativos de Nada."},
+{q:"¿Qué valor adquieren la ciudad de Barcelona y sus edificios en la narración de 'Nada'?",ops:["Valor histórico y documental","Valor simbólico filtrado por la percepción de Andrea","Valor costumbrista y pintoresco","Valor político y social directo"],a:1,e:"Gracias al impresionismo, la ciudad de Barcelona y sus edificios adquieren valor simbólico en la narración."},
+{q:"¿Cuál es la relación entre el estilo de 'Nada' y el existencialismo?",ops:["Nada es un texto puramente tremendista sin rasgos existenciales","El enfoque existencial se refleja en la angustia vital de la protagonista y el ambiente opresivo","Nada rechaza explícitamente el existencialismo","El existencialismo solo afecta a la poesía de la época, no a la novela"],a:1,e:"Nada es clasificada como novela con enfoque existencial, reflejada en la angustia vital de Andrea y el ambiente opresivo."},
+{q:"¿Cuál es el efecto de narrar desde un punto posterior a los hechos?",ops:["Elimina toda subjetividad de la narración","Genera distancia reflexiva y permite a Andrea analizar su pasado","Convierte la novela en un relato periodístico","Hace la narración más caótica y confusa"],a:1,e:"Narrar desde un punto posterior genera distancia reflexiva, permitiendo a Andrea analizar su propia experiencia."},
+{q:"¿Qué dos técnicas descriptivas combina la prosa de 'Nada'?",ops:["Conductismo y naturalismo","Impresionismo y expresionismo","Realismo y surrealismo","Objetivismo y simbolismo"],a:1,e:"La descripción en Nada combina impresionismo (percepción subjetiva de Andrea) y expresionismo (animalización de personajes antipáticos)."},
+{q:"¿Qué papel tienen las metáforas en 'Nada'?",ops:["Son escasas y usadas con discreción","Son inexistentes, Laforet prefiere el estilo directo","Abundan en los fragmentos narrativos junto a sinestesias y comparaciones","Solo aparecen en los diálogos de los personajes"],a:2,e:"Las metáforas abundan en los fragmentos narrativos de Nada, junto a sinestesias, personificaciones y comparaciones."},
+{q:"¿Por qué la prosa de 'Nada' es considerada 'sobria'?",ops:["Por la ausencia total de figuras retóricas","Por su lenguaje directo y natural, sin artificios excesivos, especialmente en diálogos","Por imitar el estilo periodístico de la época","Por ser una traducción del inglés revisada"],a:1,e:"La prosa de Nada es sencilla, natural y sobria, especialmente en los diálogos, que reflejan el habla coloquial."},
+{q:"¿Qué implica la 'animalización' de personajes en la técnica expresionista de Laforet?",ops:["Que los personajes adquieren cualidades sobrenaturales","Que los personajes antipáticos son degradados mediante comparaciones con animales","Que los personajes se transforman físicamente","Que los animales tienen un papel narrativo relevante"],a:1,e:"La animalización como recurso de degradación consiste en comparar o asimilar los rasgos de personajes antipáticos con los de animales."},
+{q:"¿Qué tipo de narración NO hace Andrea en 'Nada'?",ops:["Narración en primera persona","Narración retrospectiva","Narración omnisciente en tercera persona","Narración con analepsis y prolepsis"],a:2,e:"Andrea narra en primera persona homodiegética, nunca en tercera persona omnisciente."},
+// 161-180 CONTEXTO Y RELACIONES
+{q:"¿Qué tipo de enfoque tiene 'Nada' respecto al tremendismo de los años 40?",ops:["Es puramente tremendista como La familia de Pascual Duarte","Tiene un enfoque existencial más que tremendista","Es una obra costumbrista sin rasgos de su época","Es una obra experimental vanguardista"],a:1,e:"Nada tiene un enfoque existencial, diferenciándose del tremendismo puro de La familia de Pascual Duarte."},
+{q:"¿Qué relación tiene el escenario real de Laforet con el de 'Nada'?",ops:["Laforet vivió en la calle Aribau al regresar a Barcelona, igual que Andrea","Laforet situó la novela en Las Palmas donde nació","Laforet inventó completamente el escenario barcelonés","La calle Aribau es una creación literaria sin base real"],a:0,e:"Al igual que Andrea, Laforet vivió en la calle Aribau de Barcelona al regresar en septiembre de 1939."},
+{q:"¿Qué carrera estudian tanto Laforet como su protagonista Andrea?",ops:["Medicina","Derecho","Filosofía y Letras","Bellas Artes"],a:2,e:"Tanto Laforet como Andrea estudiaron Filosofía y Letras en Barcelona, aunque Laforet no terminó la carrera."},
+{q:"¿Cuál es el paralelismo biográfico más evidente entre Laforet y Andrea?",ops:["Ambas son de Las Palmas y estudian medicina","Ambas llegan a Barcelona en 1939 para estudiar Filosofía y Letras y viven en la calle Aribau","Ambas tienen tíos violinistas","Ambas se casan con periodistas"],a:1,e:"El paralelismo más evidente es que ambas, Laforet y Andrea, llegan a Barcelona en 1939 para estudiar Filosofía y Letras y viven en la calle Aribau."},
+{q:"¿Qué curso académico vive Andrea en la novela y cuándo lo viviría Laforet en la realidad?",ops:["1936-37, Laforet lo vive en Las Palmas","1939-40, Laforet lo vive al llegar a Barcelona","1945-46, Laforet lo vive al regresar de Madrid","1941-42, Laforet lo vive durante la escritura de Nada"],a:1,e:"El curso 1939-40 es el que Andrea vive en la novela, coincidiendo con la llegada de Laforet a Barcelona en septiembre de 1939."},
+{q:"¿Por qué se dice que el título 'Nada' proviene de la obra de Juan Ramón Jiménez?",ops:["Juan Ramón Jiménez escribió un poema titulado 'Nada'","De la obra de Juan Ramón Jiménez proceden el título y la cita inicial de la novela","Juan Ramón Jiménez fue el editor de la primera edición","Juan Ramón Jiménez le regaló a Laforet el título en una carta"],a:1,e:"De la obra de Juan Ramón Jiménez proceden tanto el título Nada como la cita inicial de la novela."},
+{q:"¿Qué relación hay entre el Premio Nadal y la novela 'Nada'?",ops:["Nada ganó el Premio Nadal en su décima edición","Nada obtuvo el primer Premio Nadal de la historia","El Premio Nadal fue creado para honrar a Laforet","Nada fue finalista pero no ganó el Premio Nadal"],a:1,e:"Nada obtuvo el primer Premio Nadal, lo que la convirtió en la novela más vendida y considerada la mejor española contemporánea del momento."},
+{q:"¿Cómo se clasifica 'Nada' dentro de las corrientes literarias de la posguerra?",ops:["Como ejemplo puro del tremendismo","Como obra del Boom hispanoamericano","Como novela existencial y social de la posguerra","Como obra del objetivismo conductista"],a:2,e:"Nada es una novela existencial de los años 40, con enfoque diferenciado del tremendismo, dentro del contexto de la literatura de posguerra."},
+{q:"¿Cuál es la importancia actual de 'Nada' en el panorama literario?",ops:["Es casi olvidada y raramente estudiada","Es un clásico traducido a numerosos países y estudiado en universidades de todo el mundo","Es considerada solo un texto histórico de valor documental","Solo es relevante para la historia del feminismo español"],a:1,e:"Actualmente Nada es un clásico, traducido a numerosos países y estudiado en universidades de todo el mundo."},
+{q:"¿En qué contexto histórico-político transcurre 'Nada'?",ops:["Durante la Segunda República española","Durante la Guerra Civil española","En los primeros años del franquismo (posguerra)","Durante la Transición democrática"],a:2,e:"Nada transcurre en el curso 1939-40, en los primeros años del régimen franquista, retratando la sociedad catalana de posguerra."},
+{q:"¿Qué tradición literaria rota por la guerra influye directamente en el contexto de 'Nada'?",ops:["La tradición simbolista francesa","Las tendencias renovadoras de Unamuno, Valle-Inclán y los novecentistas","El naturalismo de Zola y Galdós","La picaresca del Siglo de Oro"],a:1,e:"La ruptura con la tradición de Unamuno, Valle-Inclán y los novecentistas es parte del contexto en que aparece Nada."},
+{q:"¿Qué distingue a 'Nada' del estilo tremendista de 'La familia de Pascual Duarte'?",ops:["Nada usa un lenguaje más crudo y explícito","Nada tiene un enfoque existencial y psicológico frente al tremendismo de Cela","Nada es más breve y de acción más intensa","Nada presenta un narrador omnisciente frente al de Cela"],a:1,e:"Mientras La familia de Pascual Duarte inaugura el tremendismo con su visión cruda y brutal, Nada se caracteriza por su enfoque existencial."},
+{q:"¿Qué generación literaria queda disuelta por la Guerra Civil según el documento?",ops:["La Generación del 98","La Generación del 27","La Generación del 14 o novecentismo","Los Modernistas"],a:1,e:"La Generación del 27 se deshace tras la guerra: García Lorca es fusilado, y el resto parte al exilio o permanece en España."},
+{q:"¿Qué factores hicieron que Laforet se alejara de la vida pública?",ops:["Conflictos con la censura franquista","La enfermedad degenerativa que la dejó sin habla","Desacuerdos con los editores","Viajes al extranjero que la alejaron de España"],a:1,e:"La enfermedad degenerativa que la dejó sin habla aceleró el alejamiento de Laforet de la vida pública."},
+{q:"¿Cuántas novelas largas publicó Carmen Laforet en vida?",ops:["Tres","Cuatro","Cinco","Dos"],a:1,e:"Laforet publicó cuatro novelas largas: Nada (1945), La isla y los demonios (1952), La mujer nueva (1955) y La insolación (1963)."},
+{q:"¿Qué rasgos de la madre de Laforet se mencionan en la biografía?",ops:["Madrileña de origen noble y vocación religiosa","Toledana de origen humilde, gran energía espiritual e inteligencia","Barcelonesa de familia burguesa y amante del arte","Andaluza de origen campesino y gran cocinera"],a:1,e:"La madre de Laforet era toledana de origen humilde, de gran energía espiritual e inteligencia."},
+{q:"¿Con qué tipo de análisis podría relacionarse la descripción de la casa Aribau como espacio opresivo?",ops:["Con el análisis político marxista","Con la psicología de Freud sobre el inconsciente","Con el análisis simbólico del espacio literario","Con el análisis histórico del siglo XIX"],a:2,e:"La descripción de la casa Aribau como espacio de opresión y frustración responde a un análisis simbólico del espacio literario."},
+{q:"¿Qué aspecto de la sociedad española de posguerra critica implícitamente 'Nada'?",ops:["La corrupción del sistema judicial","La represión franquista y las secuelas de la guerra civil en la vida cotidiana y familiar","La industrialización desordenada de Cataluña","La corrupción de la Iglesia Católica"],a:1,e:"Nada critica implícitamente la represión franquista y las secuelas de la guerra civil, a través del retrato de una familia desestructurada."},
+{q:"¿En qué sentido es 'Nada' una novela de formación (Bildungsroman)?",ops:["No tiene ninguna característica de novela de formación","Porque narra el proceso de maduración, aprendizaje vital y búsqueda de identidad de Andrea","Porque Andrea se convierte en escritora al final","Porque Laforet describe su propia educación universitaria"],a:1,e:"Nada puede leerse como una novela de formación porque narra el proceso de maduración y búsqueda de identidad de Andrea durante su año en Barcelona."},
+{q:"¿Cuál es el significado simbólico del título 'Nada'?",ops:["Hace referencia a la inactividad de la protagonista","Resume el vacío existencial, la frustración y la ausencia de sentido que impregnan la novela","Es un homenaje directo a García Lorca","Alude a los bienes materiales que Andrea pierde"],a:1,e:"El título Nada resume el vacío existencial, la frustración y la ausencia de sentido presentes en la obra, tomado de Juan Ramón Jiménez."},
+// 181-200 PREGUNTAS VARIADAS / REPASOS
+{q:"¿Cuál de estos autores NO es mencionado como parte de los años 50?",ops:["Ignacio Aldecoa","Ana María Matute","Luis Martín Santos","Luis Goytisolo"],a:2,e:"Luis Martín Santos es un autor de los años 60 (Tiempo de silencio, 1962), no de los años 50."},
+{q:"¿Cuál es la cronología correcta de los grandes períodos narrativos de la posguerra?",ops:["Tremendismo → Boom → Realismo social","Realismo social → Tremendismo → Renovación","Tremendismo (40s) → Realismo social (50s) → Renovación experimental (60s)","Objetivismo → Tremendismo → Realismo social"],a:2,e:"La cronología es: años 40 = tremendismo existencial, años 50 = realismo social, años 60 = renovación técnica y Boom."},
+{q:"¿Quiénes son los autores del exilio que se deben memorizar según el documento?",ops:["Cela y Delibes","Ramón J. Sender y Francisco Ayala","Juan Goytisolo y Juan Marsé","Baroja y Azorín"],a:1,e:"Los autores del exilio a memorizar son Ramón J. Sender y Francisco Ayala."},
+{q:"¿Qué año es 'Nada' considerada la mejor novela española contemporánea del momento?",ops:["1942","1945","1948","1955"],a:1,e:"En 1945, al publicarse, Nada fue considerada la mejor novela española contemporánea del momento y el libro más vendido."},
+{q:"¿Qué tipo de relación tiene 'Nada' con la autobiografía de Laforet?",ops:["No tiene ninguna relación autobiográfica","Tiene elementos claramente autobiográficos (llegada a Barcelona, calle Aribau, carrera universitaria)","Es una autobiografía completa y fiel","Es una ficción que contradice la vida de Laforet"],a:1,e:"Nada tiene elementos autobiográficos claros: Laforet llegó a Barcelona en 1939, vivió en la calle Aribau e inició Filosofía y Letras, igual que Andrea."},
+{q:"¿Cuál de estos no es un tema de 'Nada'?",ops:["Búsqueda de libertad y emancipación femenina","Violencia doméstica y tiranía psicológica","La revolución política organizada","La amistad como tabla de salvación"],a:2,e:"La revolución política organizada no es un tema de Nada; la crítica social es implícita, no militante."},
+{q:"¿A cuántos países ha sido traducida 'Nada'?",ops:["Solo a países hispanohablantes","A un número no especificado de 'numerosos países'","A exactamente 12 países","A 5 países europeos"],a:1,e:"El documento indica que Nada ha sido traducida a numerosos países, sin especificar un número exacto."},
+{q:"¿Qué figura temporal recuerda hechos anteriores al tiempo principal del relato?",ops:["Prolepsis","Elipsis","Analepsis","Raccord"],a:2,e:"La analepsis es el recurso que evoca hechos anteriores al tiempo principal del relato, como los veranos anteriores a la guerra."},
+{q:"¿Cuál es el subtítulo que podría describir 'Nada' según su época?",ops:["Novela de aventuras de posguerra","Novela existencial de la posguerra española","Novela histórica sobre la guerra civil","Novela policíaca ambientada en Barcelona"],a:1,e:"Nada es una novela existencial de la posguerra española, con enfoque en la angustia vital y la búsqueda de libertad."},
+{q:"¿Qué diferencia al 'realismo crítico' del 'objetivismo' de los años 50?",ops:["El realismo crítico carece de denuncia social","El realismo crítico es más directo en la denuncia y analiza desigualdades; el objetivismo es más neutro","El objetivismo es más comprometido políticamente","No hay diferencias, son sinónimos"],a:1,e:"El realismo crítico implica una denuncia más directa y análisis de desigualdades, mientras el objetivismo mantiene neutralidad narrativa como una cámara."},
+];
+
+const tf = [
+// 1-20
+{q:"La Guerra Civil española duró de 1936 a 1939.",a:true,e:"La Guerra Civil española se desarrolló entre 1936 y 1939, suponiendo una ruptura profunda en la cultura española."},
+{q:"Tras la Guerra Civil, las obras necesitaban solo aprobación editorial para publicarse.",a:false,e:"Bajo el franquismo, cualquier obra necesitaba el plácet eclesial y político, no solo editorial."},
+{q:"García Lorca partió al exilio tras la Guerra Civil.",a:false,e:"García Lorca fue fusilado. Fueron Salinas, Cernuda, Guillén y Alberti quienes marcharon al exilio."},
+{q:"Aleixandre y Dámaso Alonso permanecieron en España tras la guerra.",a:true,e:"Aleixandre y Dámaso Alonso permanecieron en España, mientras García Lorca fue fusilado y otros marcharon al exilio."},
+{q:"Ramón J. Sender escribió 'Réquiem por un campesino español' en el exilio.",a:true,e:"Ramón J. Sender, exiliado, escribió entre otras obras Réquiem por un campesino español y Crónica del alba."},
+{q:"Francisco Ayala escribió 'Los usurpadores' como autor exiliado.",a:true,e:"Francisco Ayala es el autor de Los usurpadores, mencionado como obra clave de la literatura del exilio."},
+{q:"El tremendismo se caracteriza por una visión dulce y optimista de la realidad rural.",a:false,e:"El tremendismo tiene una visión cruda y brutal de la realidad, con ambientes rurales sórdidos y hechos desagradables."},
+{q:"'La familia de Pascual Duarte' fue publicada en 1942 por Camilo José Cela.",a:true,e:"La familia de Pascual Duarte (1942), de Camilo José Cela, inaugura el tremendismo en la narrativa española."},
+{q:"Blas de Otero y Gabriel Celaya representan la novela existencial de los años 40.",a:false,e:"Blas de Otero y Gabriel Celaya representan la poesía desarraigada de los años 40, no la novela."},
+{q:"Baroja es el único autor anterior a la guerra que conecta con los nuevos escritores de los años 40.",a:true,e:"Solo Baroja conecta con las preocupaciones de los nuevos autores de los años 40."},
+{q:"España se incorporó a la ONU en 1950.",a:false,e:"España se incorporó a la ONU en 1955, no en 1950."},
+{q:"El conductismo registra solo la conducta externa y los diálogos, sin comentario interno.",a:true,e:"El conductismo es el máximo objetivismo: solo se registra la conducta externa y los diálogos."},
+{q:"'El Jarama' de Rafael Sánchez Ferlosio es el ejemplo cumbre del conductismo.",a:true,e:"El Jarama es el ejemplo cumbre del conductismo literario en España."},
+{q:"El realismo social de los años 50 tiene entre sus influencias españolas a Baroja, Galdós y Antonio Machado.",a:true,e:"Los precedentes españoles del objetivismo son Baroja, Galdós y Antonio Machado."},
+{q:"La novela experimental española tiene su inicio en 1955.",a:false,e:"La novela experimental española inicia en 1962, no en 1955."},
+{q:"'Tiempo de silencio' de Luis Martín Santos fue publicada en 1962.",a:true,e:"Tiempo de silencio (1962), de Luis Martín Santos, marca el inicio de la novela experimental española."},
+{q:"Gabriel García Márquez es considerado un autor del Boom hispanoamericano.",a:true,e:"García Márquez es uno de los cuatro autores del Boom mencionados en el documento."},
+{q:"Mario Vargas Llosa es español y fue censurado durante el franquismo.",a:false,e:"Mario Vargas Llosa es peruano. Los españoles censurados fueron Juan Goytisolo y Juan Marsé."},
+{q:"Jorge Luis Borges es argentino y forma parte del Boom hispanoamericano.",a:true,e:"Jorge Luis Borges es uno de los cuatro autores del Boom hispanoamericano mencionados en el documento."},
+{q:"Juan Goytisolo y Juan Marsé tuvieron novelas prohibidas por la censura en los años 60.",a:true,e:"Los españoles Juan Goytisolo y Juan Marsé son los autores con novelas prohibidas por la censura en los 60."},
+// 21-40 BIOGRAFÍA
+{q:"Carmen Laforet nació en Madrid el 6 de septiembre de 1921.",a:false,e:"Carmen Laforet nació en Barcelona (no en Madrid) el 6 de septiembre de 1921."},
+{q:"Carmen Laforet murió en Madrid el 28 de febrero de 2004.",a:true,e:"Laforet murió en Madrid el 28 de febrero de 2004."},
+{q:"Laforet escribió 'Nada' a los 25 años.",a:false,e:"Laforet escribió Nada a los 22 años, no a los 25."},
+{q:"El padre de Laforet trabajaba como arquitecto y profesor en Las Palmas.",a:true,e:"El padre de Carmen Laforet ejercía como arquitecto y profesor en Las Palmas de Gran Canaria."},
+{q:"La madre de Laforet murió cuando Carmen tenía siete años.",a:false,e:"La madre de Laforet murió cuando Carmen tenía once años, no siete."},
+{q:"La madre de Laforet era toledana de origen humilde.",a:true,e:"La madre era toledana de origen humilde, de gran energía espiritual e inteligencia."},
+{q:"Laforet regresó a Barcelona en enero de 1940.",a:false,e:"Laforet regresó a Barcelona en septiembre de 1939, no en enero de 1940."},
+{q:"El escenario autobiográfico de 'Nada' es la calle Aribau de Barcelona.",a:true,e:"La calle Aribau de Barcelona, donde Laforet vivió con sus abuelos, es el escenario real de Nada."},
+{q:"Laforet terminó la carrera de Filosofía y Letras en Barcelona.",a:false,e:"Laforet inició la carrera de Filosofía y Letras en Barcelona sin terminarla."},
+{q:"'Nada' recibió el primer Premio Nadal de la historia.",a:true,e:"Nada obtuvo el primer Premio Nadal y fue considerada la mejor novela española contemporánea del momento."},
+{q:"El título de 'Nada' y su cita inicial proceden de la obra de Azorín.",a:false,e:"El título y la cita inicial de Nada proceden de la obra de Juan Ramón Jiménez, no de Azorín."},
+{q:"Carmen Laforet recibió el Premio Fastenrath en 1948.",a:true,e:"En 1948, Laforet recibió el Premio Fastenrath de la Real Academia de la Lengua Española."},
+{q:"'La isla y los demonios' fue publicada en 1955.",a:false,e:"La isla y los demonios fue publicada en 1952, no en 1955."},
+{q:"'La mujer nueva' ganó el Premio Menorca de Novela en 1955.",a:true,e:"La mujer nueva obtuvo el Premio Menorca de Novela en 1955 y el Premio Nacional de Literatura en 1956."},
+{q:"'La insolación' es el segundo tomo de la trilogía 'Tres pasos fuera del tiempo'.",a:false,e:"La insolación es el primer tomo de la trilogía Tres pasos fuera del tiempo."},
+{q:"'Al volver la esquina' se publicó en vida de Carmen Laforet.",a:false,e:"Al volver la esquina (2.º tomo de la trilogía) se publicó póstumamente en 2004."},
+{q:"'Puedo contar contigo' recoge la correspondencia de Laforet con Ramón J. Sender.",a:true,e:"Puedo contar contigo (2003) son las 76 cartas entre Laforet y Sender."},
+{q:"Laforet y Manuel Cerezales tuvieron tres hijos.",a:false,e:"Laforet y Cerezales tuvieron cinco hijos, no tres."},
+{q:"Laforet y Manuel Cerezales se separaron en 1970.",a:true,e:"Carmen Laforet y Manuel Cerezales se separaron en 1970."},
+{q:"El alejamiento de Laforet de la vida pública se compara al de Pablo Neruda.",a:false,e:"El alejamiento de Laforet se comparó al del mexicano Juan Rulfo, no a Pablo Neruda."},
+// 41-60 PERSONAJES Y ARGUMENTO
+{q:"La protagonista de 'Nada' se llama Andrea.",a:true,e:"Andrea es la protagonista y narradora de Nada."},
+{q:"Andrea llega a Barcelona para trabajar como maestra.",a:false,e:"Andrea llega a Barcelona para estudiar Filosofía y Letras, no para trabajar como maestra."},
+{q:"La casa de la calle Aribau es un hogar próspero y feliz cuando llega Andrea.",a:false,e:"Lo que fue un hogar próspero es ahora un espacio deprimente habitado por personajes desequilibrados."},
+{q:"El tío Román se suicida con una cuchilla de afeitar.",a:true,e:"Román se suicida con una cuchilla de afeitar en la tercera parte de la novela."},
+{q:"Al final de la novela, Andrea se marcha a Madrid con Ena.",a:true,e:"Al término del curso, Andrea abandona Barcelona para irse a Madrid con Ena."},
+{q:"'Nada' está dividida en cuatro partes.",a:false,e:"Nada se divide en tres partes, no en cuatro."},
+{q:"La primera parte de 'Nada' abarca los capítulos I al IX.",a:true,e:"La 1.ª parte abarca los capítulos I al IX (octubre-febrero)."},
+{q:"Angustias parte a Madrid al final de la primera parte.",a:false,e:"Angustias parte al convento (no a Madrid) al final de la primera parte."},
+{q:"La segunda parte de 'Nada' transcurre de marzo a junio.",a:true,e:"La 2.ª parte (cap. X-XVIII) transcurre de marzo a junio."},
+{q:"Román es el tío de Andrea y es violinista.",a:true,e:"Román es el tío violinista de Andrea, figura oscura y manipuladora."},
+{q:"Juan es más sofisticado que Román en la novela.",a:false,e:"Juan es más brutal y menos sofisticado que Román."},
+{q:"La tercera parte de 'Nada' revela el pasado de la madre de Ena con Román.",a:true,e:"En la tercera parte se revela el pasado de la madre de Ena con Román."},
+{q:"Los personajes femeninos de 'Nada' son más planos que los masculinos.",a:false,e:"Los personajes femeninos están mejor trazados que los masculinos, con finos matices psicológicos."},
+{q:"Margarita es la madre de Ena en la novela.",a:true,e:"Margarita es la madre de Ena, y en el capítulo XIX confiesa su visión de la emancipación."},
+{q:"Andrea es descrita con abundantes datos físicos a lo largo de la novela.",a:false,e:"Andrea tiene muy pocos datos físicos; apenas en los capítulos XIII y XVIII se ofrecen algunos."},
+{q:"Gloria es la mujer del tío Juan en 'Nada'.",a:true,e:"Gloria es la mujer de Juan, uno de los personajes femeninos con matices psicológicos."},
+{q:"Pons es un amigo universitario de Andrea.",a:true,e:"Pons es una amistad universitaria de Andrea en la segunda parte de la novela."},
+{q:"La tía Angustias entra en un convento.",a:true,e:"Angustias parte al convento al final de la primera parte de Nada."},
+{q:"Ena y Andrea se conocen en la calle Aribau.",a:false,e:"Ena es una amistad universitaria de Andrea; se conocen en la universidad, no en la calle Aribau."},
+{q:"La acción de 'Nada' transcurre durante el curso académico 1939-1940.",a:true,e:"La acción de Nada transcurre durante el curso académico 1939-1940."},
+// 61-80 NARRADOR, TIEMPO, ESPACIO Y ESTILO
+{q:"Andrea es una narradora homodiegética en primera persona.",a:true,e:"Andrea narra su propia historia en primera persona: es narradora homodiegética."},
+{q:"La narración de 'Nada' genera distancia reflexiva por narrar desde un punto posterior a los hechos.",a:true,e:"Al narrar desde un punto posterior, Andrea genera distancia reflexiva sobre su propia experiencia."},
+{q:"La prolepsis evoca hechos anteriores al tiempo principal del relato.",a:false,e:"La prolepsis anticipa hechos futuros; la analepsis evoca hechos del pasado."},
+{q:"La analepsis permite evocar recuerdos de veranos anteriores en Aribau antes de la guerra.",a:true,e:"Las analepsis en Nada evocan recuerdos de veranos anteriores en Aribau, antes de la guerra."},
+{q:"Los espacios interiores en 'Nada' simbolizan libertad y esperanza.",a:false,e:"Los espacios interiores (casa Aribau, cuarto de baño) simbolizan opresión y frustración; los exteriores, libertad."},
+{q:"Los espacios exteriores en 'Nada' como la universidad simbolizan opresión.",a:false,e:"Los espacios exteriores simbolizan libertad y esperanza, lo contrario que los interiores."},
+{q:"La prosa de 'Nada' es barroca y retórica.",a:false,e:"La prosa de Nada es sencilla, natural y sobria, especialmente en los diálogos."},
+{q:"Los diálogos de 'Nada' reflejan el habla coloquial.",a:true,e:"Los diálogos de Nada reflejan el habla coloquial, contribuyendo a la naturalidad de la prosa."},
+{q:"El impresionismo en 'Nada' implica que Andrea transmite la realidad objetiva sin filtros.",a:false,e:"El impresionismo hace que Andrea transmita su percepción subjetiva, no la realidad objetiva."},
+{q:"El expresionismo en 'Nada' utiliza la animalización como recurso de degradación.",a:true,e:"El expresionismo deforma los rasgos de los personajes antipáticos mediante la animalización."},
+{q:"'Nada' sigue la estructura lineal clásica de inicio, nudo y desenlace.",a:false,e:"Nada no sigue la estructura lineal clásica; mantiene el interés mediante la elusión narrativa."},
+{q:"La elusión narrativa resuelve completamente todas las intrigas secundarias de 'Nada'.",a:false,e:"La elusión narrativa deja intrigas secundarias sin resolver del todo, lo que mantiene el interés."},
+{q:"En los fragmentos narrativos de 'Nada' abundan sinestesias, personificaciones, metáforas y comparaciones.",a:true,e:"En los fragmentos narrativos abundan sinestesias, personificaciones, metáforas y comparaciones."},
+{q:"La animalización en 'Nada' se usa para describir positivamente a los personajes.",a:false,e:"La animalización es un recurso de degradación, usado para los personajes antipáticos."},
+{q:"Las prolepsis delatan que la escritura de 'Nada' es posterior a la estancia de Andrea en Barcelona.",a:true,e:"Las prolepsis en los capítulos V, X, XII, XVIII y XIX delatan una escritura posterior a la estancia."},
+{q:"La ciudad de Barcelona adquiere valor simbólico en 'Nada' gracias al expresionismo.",a:false,e:"La ciudad adquiere valor simbólico gracias al impresionismo subjetivo de Andrea, no al expresionismo."},
+{q:"'Nada' es una novela con enfoque existencial, diferente del tremendismo de La familia de Pascual Duarte.",a:true,e:"Nada tiene enfoque existencial, mientras La familia de Pascual Duarte es la obra inaugural del tremendismo."},
+{q:"Andrea recuerda el pasado con analepsis y anticipa el futuro con prolepsis.",a:true,e:"Ambos recursos temporales están presentes: analepsis para el pasado y prolepsis para el futuro."},
+{q:"El cuarto de baño de Andrea es un espacio de libertad en la novela.",a:false,e:"El cuarto de baño de Andrea es un espacio interior, símbolo de opresión y frustración."},
+{q:"Laforet combina impresionismo y expresionismo en las técnicas descriptivas de 'Nada'.",a:true,e:"La descripción en Nada combina impresionismo (percepción subjetiva) y expresionismo (animalización)."},
+// 81-100 VARIOS
+{q:"Carmen Laforet escribió 22 novelas cortas.",a:false,e:"Laforet escribió 7 novelas cortas y 22 cuentos, no 22 novelas cortas."},
+{q:"'Música Blanca' fue publicada por la hija de Laforet en 2009.",a:true,e:"Cristina Cerezales publicó Música Blanca en 2009, un diálogo sin palabras con su madre."},
+{q:"Manuel Cerezales, marido de Laforet, era arquitecto.",a:false,e:"Manuel Cerezales era periodista y crítico literario, no arquitecto."},
+{q:"'Puedo contar contigo' contiene 100 cartas entre Laforet y Sender.",a:false,e:"Puedo contar contigo recoge 76 cartas, no 100."},
+{q:"La Generación del 27 se disuelve tras la Guerra Civil.",a:true,e:"La Guerra Civil provoca la disolución de la Generación del 27: fusilamiento de García Lorca y exilio del resto."},
+{q:"El objetivo principal del realismo social de los años 50 era la exaltación del franquismo.",a:false,e:"El objetivo era dar testimonio de la realidad española y estimular el cambio social, no exaltar el franquismo."},
+{q:"El Boom hispanoamericano influyó en la renovación técnica de la novela española de los años 60.",a:true,e:"La irrupción del Boom hispanoamericano fue uno de los factores de la renovación técnica española de los 60."},
+{q:"'La colmena' de Cela es una obra de los años 50.",a:true,e:"La colmena de Cela es una obra clave de los años 50, dentro del realismo social."},
+{q:"'La ciudad y los perros' fue escrita por el colombiano Gabriel García Márquez.",a:false,e:"La ciudad y los perros es del peruano Mario Vargas Llosa, no de García Márquez."},
+{q:"La búsqueda de la libertad y emancipación femenina es el tema central de 'Nada'.",a:true,e:"La búsqueda de la libertad y emancipación femenina es el tema central y recurrente de Nada."},
+{q:"Nada fue elogiada entre otros por Juan Ramón Jiménez, Ramón Sender y Azorín.",a:true,e:"Nada fue elogiada por Juan Ramón Jiménez, Ramón Sender y Azorín, entre otros."},
+{q:"'La insolación' se publicó en 1963.",a:true,e:"La insolación fue publicada en 1963 y es el primer tomo de la trilogía Tres pasos fuera del tiempo."},
+{q:"El narrador de 'El Jarama' se implica emocionalmente en los hechos que narra.",a:false,e:"El narrador de El Jarama (conductismo) registra solo conducta externa y diálogos, sin implicarse."},
+{q:"Cristina Cerezales es hija de Carmen Laforet.",a:true,e:"Cristina Cerezales es la hija de Carmen Laforet que publicó Música Blanca en 2009."},
+{q:"Carmen Laforet se separó de su marido antes de publicar 'Nada'.",a:false,e:"Laforet publicó Nada en 1945; se casó en 1946 y se separó en 1970."},
+{q:"'Al volver la esquina' fue publicada en vida de Carmen Laforet en 1975.",a:false,e:"Al volver la esquina fue publicada póstumamente en 2004, no en 1975."},
+{q:"Ramón J. Sender es uno de los autores del exilio a memorizar.",a:true,e:"Ramón J. Sender, autor de Crónica del alba y Réquiem por un campesino español, es uno de los autores del exilio a memorizar."},
+{q:"El tremendismo es la corriente predominante en los años 50.",a:false,e:"El tremendismo predomina en los años 40; en los años 50 predomina el realismo social y el objetivismo."},
+{q:"Los cuatro factores que condicionaron la cultura española posguerra incluyen el aislamiento y la censura.",a:true,e:"El aislamiento y la censura es uno de los cuatro factores clave que condicionaron el panorama cultural de posguerra."},
+{q:"'Nada' es actualmente un clásico estudiado en universidades de todo el mundo.",a:true,e:"Actualmente Nada es un clásico, traducido a numerosos países y estudiado en universidades de todo el mundo."},
+];
+
+const sa = [
+{q:"¿Cuál es el nombre de la protagonista y narradora de 'Nada'?",correct:["andrea"],e:"Andrea es la protagonista y narradora homodiegética de Nada."},
+{q:"¿Cómo se llama la mejor amiga universitaria de Andrea en 'Nada', con quien se va a Madrid al final?",correct:["ena"],e:"Ena es la mejor amiga universitaria de Andrea; al final se van juntas a Madrid."},
+{q:"¿Qué instrumento musical toca el tío Román en 'Nada'?",correct:["violin","violín"],e:"Román es el tío violinista de Andrea, figura oscura y manipuladora."},
+{q:"¿Cuál es el apellido del autor de 'La familia de Pascual Duarte', que inaugura el tremendismo?",correct:["cela"],e:"Camilo José Cela escribió La familia de Pascual Duarte (1942), que inaugura el tremendismo."},
+{q:"¿En qué calle de Barcelona transcurre principalmente la acción de 'Nada'?",correct:["aribau"],e:"La calle Aribau de Barcelona es el escenario principal de la novela."},
+{q:"¿Qué premio literario obtuvo 'Nada' al publicarse, el primero en su historia?",correct:["nadal","premio nadal"],e:"Nada obtuvo el primer Premio Nadal de la historia."},
+{q:"¿Cuál es el título de la obra que el escritor en el exilio Francisco Ayala publicó?",correct:["los usurpadores"],e:"Francisco Ayala escribió Los usurpadores, obra clave de la literatura del exilio."},
+{q:"¿De qué obra se tomaron el título y la cita inicial de 'Nada', y quién es su autor? Escribe solo el nombre del autor.",correct:["juan ramon jimenez","juan ramón jiménez","jimenez","jiménez"],e:"El título y la cita inicial de Nada proceden de la obra de Juan Ramón Jiménez."},
+{q:"¿Con qué objeto se suicida el personaje de Román en 'Nada'? Responde solo el objeto.",correct:["cuchilla de afeitar","cuchilla","navaja","cuchilla de afeitar"],e:"Román se suicida con una cuchilla de afeitar en la tercera parte de la novela."},
+{q:"¿Qué carrera universitaria estudia Andrea en 'Nada'? (Escribe el nombre de la carrera.)",correct:["filosofia y letras","filosofía y letras","letras"],e:"Andrea estudia Filosofía y Letras en Barcelona, igual que la propia Laforet."},
+{q:"¿Cuál es el título de la novela de Luis Martín Santos (1962) que inicia la renovación experimental española?",correct:["tiempo de silencio"],e:"Tiempo de silencio (1962) de Luis Martín Santos marca el inicio de la novela experimental española."},
+{q:"¿Cuál es el término literario que describe la técnica de registrar solo conducta externa y diálogos, como en 'El Jarama'?",correct:["conductismo"],e:"El conductismo es el máximo objetivismo: solo registra conducta externa y diálogos."},
+{q:"¿Cómo se llama la hija de Carmen Laforet que publicó 'Música Blanca' en 2009?",correct:["cristina cerezales","cristina"],e:"Cristina Cerezales es la hija de Laforet que publicó Música Blanca en 2009."},
+{q:"¿Cuál es el nombre de la trilogía inacabada de Laforet cuyo primer tomo es 'La insolación'?",correct:["tres pasos fuera del tiempo"],e:"Tres pasos fuera del tiempo es la trilogía inacabada de Laforet."},
+{q:"¿Cómo se llama el recurso narrativo que consiste en anticipar hechos futuros? (Una palabra.)",correct:["prolepsis"],e:"La prolepsis anticipa hechos futuros; en Nada aparece en los capítulos V, X, XII, XVIII y XIX."},
+{q:"¿Cómo se llama el recurso de degradar a personajes antipáticos comparándolos con animales?",correct:["animalizacion","animalización"],e:"La animalización es el recurso expresionista de degradación que usa Laforet."},
+{q:"¿Cuál es el nombre de la tía de Andrea que parte al convento al final de la primera parte de 'Nada'?",correct:["angustias"],e:"La tía Angustias parte al convento al final de la primera parte."},
+{q:"¿Cómo se llama el marido de la escritora Carmen Laforet?",correct:["manuel cerezales","cerezales"],e:"Manuel Cerezales, periodista y crítico literario, fue el marido de Carmen Laforet."},
+{q:"¿Cuántos hijos tuvieron Carmen Laforet y Manuel Cerezales? Escribe el número en cifra.",correct:["5","cinco"],e:"Carmen Laforet y Manuel Cerezales tuvieron cinco hijos."},
+{q:"¿Qué obra es el 'ejemplo cumbre del conductismo' según el documento, mencionando solo su título?",correct:["el jarama"],e:"El Jarama, de Rafael Sánchez Ferlosio, es el ejemplo cumbre del conductismo."},
+];
+
+// ═══════════════════════════════════════════════════════
+//  QUIZ ENGINE
+// ═══════════════════════════════════════════════════════
+
+let session = [];
+let current = 0;
+let correct = 0;
+let answered = false;
+
+function normalize(s) {
+  return s.toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^\w\s]/g,"")
+    .trim();
+}
+
+function shuffle(arr){
+  let a=[...arr];
+  for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function startQuiz() {
+  const abcdSel = shuffle(abcd).slice(0,20).map(q => ({...q, type:'abcd'}));
+  const tfSel   = shuffle(tf).slice(0,10).map(q => ({...q, type:'tf'}));
+  const saSel   = shuffle(sa).slice(0,2).map(q => ({...q, type:'sa'}));
+  session = shuffle([...abcdSel, ...tfSel, ...saSel]);
+  current = 0;
+  correct = 0;
+  answered = false;
+
+  document.getElementById('splash').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  document.getElementById('scoreLive').textContent = '0';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = session[current];
+  const total = session.length;
+
+  document.getElementById('qCounter').textContent = `Pregunta ${current+1} / ${total}`;
+  document.getElementById('progressFill').style.width = `${(current/total)*100}%`;
+  document.getElementById('btnNext').style.display = 'none';
+  document.getElementById('resultMsg').style.display = 'none';
+  document.getElementById('resultMsg').className = 'result-msg';
+  document.getElementById('explanation').style.display = 'none';
+
+  const badge = document.getElementById('qTypeBadge');
+  const qText = document.getElementById('qText');
+  const qBody = document.getElementById('qBody');
+
+  if(q.type === 'abcd') {
+    badge.textContent = '◈ Opción múltiple';
+    qText.textContent = q.q;
+    const shuffledOps = q.ops.map((op,i)=>({op,orig:i}));
+    // keep order but we could shuffle ops too for variety
+    qBody.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.className = 'options';
+    const keys = ['A','B','C','D'];
+    shuffledOps.forEach((item,i)=>{
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.innerHTML = `<span class="opt-key">${keys[i]}</span><span>${item.op}</span>`;
+      const isCorr = item.orig === q.a;
+      if(isCorr) btn.dataset.correct = '1';
+      btn.onclick = () => selectAbcd(btn, isCorr, wrap, q);
+      wrap.appendChild(btn);
+    });
+    qBody.appendChild(wrap);
+  } else if(q.type === 'tf') {
+    badge.textContent = '◈ Verdadero / Falso';
+    qText.textContent = q.q;
+    qBody.innerHTML = `<div class="tf-wrap">
+      <button class="tf-btn true-btn" onclick="selectTF(this, true, ${q.a}, event)">✓ Verdadero</button>
+      <button class="tf-btn false-btn" onclick="selectTF(this, false, ${q.a}, event)">✗ Falso</button>
+    </div>`;
+  } else {
+    badge.textContent = '◈ Respuesta corta';
+    qText.textContent = q.q;
+    qBody.innerHTML = `<div class="sa-wrap">
+      <input class="sa-input" id="saInput" type="text" placeholder="Escribe tu respuesta aquí..." autocomplete="off">
+      <button class="btn-submit" onclick="checkSA()">Comprobar respuesta</button>
+    </div>`;
+    document.getElementById('saInput').addEventListener('keydown', e => { if(e.key==='Enter') checkSA(); });
+  }
+}
+
+function selectAbcd(btn, isCorrect, wrap, q) {
+  if(answered) return;
+  answered = true;
+  const btns = wrap.querySelectorAll('.opt-btn');
+  btns.forEach(b => b.disabled = true);
+  if(isCorrect) {
+    btn.classList.add('correct');
+    correct++;
+    showResult(true, q.e);
+  } else {
+    btn.classList.add('wrong');
+    wrap.querySelectorAll('[data-correct="1"]').forEach(b => b.classList.add('correct'));
+    showResult(false, q.e);
+  }
+  document.getElementById('scoreLive').textContent = correct;
+}
+
+function selectTF(btn, chosen, answer, event) {
+  if(answered) return;
+  answered = true;
+  const wrap = btn.parentElement;
+  wrap.querySelectorAll('.tf-btn').forEach(b => b.disabled = true);
+  if(chosen === answer) {
+    btn.classList.add('correct');
+    correct++;
+  } else {
+    btn.classList.add('wrong');
+    // highlight correct
+    wrap.querySelectorAll('.tf-btn').forEach(b => {
+      if((b.classList.contains('true-btn') && answer===true) ||
+         (b.classList.contains('false-btn') && answer===false)) b.classList.add('correct');
+    });
+  }
+  const q = session[current];
+  showResult(chosen === answer, q.e);
+  document.getElementById('scoreLive').textContent = correct;
+}
+
+function checkSA() {
+  if(answered) return;
+  const input = document.getElementById('saInput');
+  const val = normalize(input.value);
+  const q = session[current];
+  const isCorrect = q.correct.some(c => normalize(c) === val);
+  answered = true;
+  input.disabled = true;
+  input.className = 'sa-input ' + (isCorrect ? 'correct-input' : 'wrong-input');
+  if(isCorrect) correct++;
+  if(!isCorrect) {
+    // show correct answer
+    const hint = document.createElement('div');
+    hint.style.cssText = 'margin-top:0.5rem;font-size:0.85rem;color:var(--gold);';
+    hint.textContent = `Respuesta correcta: ${q.correct[0]}`;
+    input.parentElement.appendChild(hint);
+  }
+  showResult(isCorrect, q.e);
+  document.getElementById('scoreLive').textContent = correct;
+}
+
+function showResult(isCorrect, explanation) {
+  const rm = document.getElementById('resultMsg');
+  rm.textContent = isCorrect ? '✓ ¡Correcto!' : '✗ Incorrecto';
+  rm.className = 'result-msg ' + (isCorrect ? 'correct' : 'wrong');
+  rm.style.display = 'block';
+
+  const ex = document.getElementById('explanation');
+  document.getElementById('explText').textContent = explanation;
+  ex.style.display = 'block';
+
+  const btnNext = document.getElementById('btnNext');
+  btnNext.style.display = 'inline-block';
+  btnNext.textContent = current < session.length - 1 ? 'Siguiente →' : 'Ver resultados →';
+}
+
+function nextQuestion() {
+  current++;
+  if(current >= session.length) {
+    showResults();
+  } else {
+    renderQuestion();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+}
+
+function showResults() {
+  document.getElementById('quiz').style.display = 'none';
+  const results = document.getElementById('results');
+  results.style.display = 'flex';
+
+  const total = session.length;
+  const pct = Math.round((correct/total)*100);
+
+  document.getElementById('resPct').textContent = pct + '%';
+  document.getElementById('resCorr').textContent = correct;
+  document.getElementById('resWrong').textContent = total - correct;
+  document.getElementById('resTotal').textContent = total;
+
+  let grade = '';
+  if(pct >= 90) grade = 'Sobresaliente — ¡Dominas Nada!';
+  else if(pct >= 75) grade = 'Notable — ¡Muy buen trabajo!';
+  else if(pct >= 60) grade = 'Bien — Sigue repasando';
+  else if(pct >= 50) grade = 'Suficiente — Hay margen de mejora';
+  else grade = 'Insuficiente — Vuelve a estudiar el tema';
+
+  document.getElementById('resGrade').textContent = grade;
+  document.getElementById('resPct').style.color = pct >= 75 ? 'var(--gold)' : pct >= 50 ? '#e8a84c' : 'var(--wrong)';
+}
+</script>
+</body>
+</html>
