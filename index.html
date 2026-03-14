@@ -29,6 +29,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .diff-info{font-size:.78rem;color:var(--muted);margin-bottom:1.6rem;min-height:1.1rem;font-style:italic;}
 .btn-start{background:var(--gold);color:var(--bg);border:none;padding:.9rem 2.6rem;font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;letter-spacing:.06em;cursor:pointer;transition:all .2s;text-transform:uppercase;}
 .btn-start:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 6px 20px rgba(196,150,58,.3);}
+.mode-opts{display:flex;flex-direction:column;align-items:center;width:100%;}
 #quiz{display:none;min-height:100vh;padding:1.4rem;max-width:720px;margin:0 auto;}
 .qhdr{display:flex;justify-content:space-between;align-items:center;padding:.9rem 0 1.2rem;border-bottom:1px solid var(--bdr);margin-bottom:1.6rem;flex-wrap:wrap;gap:.4rem;}
 .qlogo{font-family:'Playfair Display',serif;font-style:italic;font-size:1.25rem;color:var(--gold);}
@@ -38,6 +39,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .prg{background:var(--bdr);height:2px;margin-bottom:2rem;}
 .pf{height:100%;background:linear-gradient(to right,var(--gold),var(--gold2));transition:width .4s;}
 .badge{font-size:.62rem;text-transform:uppercase;letter-spacing:.18em;color:var(--muted);margin-bottom:.35rem;}
+.retry-badge{font-size:.62rem;text-transform:uppercase;letter-spacing:.18em;color:var(--err);margin-bottom:.15rem;display:none;}
 .qt{font-family:'Playfair Display',serif;font-size:clamp(1.02rem,2.4vw,1.18rem);line-height:1.55;color:var(--cream);margin-bottom:1.7rem;font-weight:400;}
 .opts{display:flex;flex-direction:column;gap:.65rem;}
 .ob{background:var(--card);border:1px solid var(--bdr);color:var(--cream);padding:.8rem 1rem;text-align:left;cursor:pointer;font-family:'Crimson Pro',serif;font-size:.95rem;line-height:1.4;transition:all .15s;display:flex;gap:.7rem;align-items:flex-start;}
@@ -70,52 +72,85 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .expl .el{font-size:.6rem;text-transform:uppercase;letter-spacing:.18em;color:var(--gold);margin-bottom:.32rem;display:block;}
 .btn-next{display:none;margin-top:1.2rem;background:var(--gold);color:var(--bg);border:none;padding:.7rem 2rem;font-family:'Playfair Display',serif;font-size:.92rem;font-weight:700;cursor:pointer;letter-spacing:.05em;transition:all .15s;}
 .btn-next:hover{background:var(--gold2);transform:translateY(-1px);}
+/* CHECKPOINT */
+#checkpoint{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:3rem 1.5rem;text-align:center;}
+.cp-score-row{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;margin:1rem 0 1.6rem;}
+.cp-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:.5rem;}
+/* RESULTS */
 #results{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:3rem 1.5rem;text-align:center;}
 .rt{font-family:'Playfair Display',serif;font-size:clamp(1.7rem,5vw,2.8rem);font-weight:700;color:var(--cream);margin-bottom:.4rem;}
 .rpct{font-family:'Playfair Display',serif;font-size:clamp(4rem,13vw,9rem);font-weight:700;line-height:1;margin:.9rem 0;}
 .rgr{font-family:'Playfair Display',serif;font-style:italic;font-size:1.25rem;color:var(--gold2);margin-bottom:1.7rem;}
-.rbd{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;margin-bottom:2rem;}
+.rbd{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;margin-bottom:1rem;}
 .ri{background:var(--card);border:1px solid var(--bdr);padding:.85rem 1.2rem;min-width:100px;}
 .rn{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;display:block;}
 .rl{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;}
+.round-label{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.2em;margin:1.2rem 0 .4rem;}
 .btn-re{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:.8rem 2.6rem;font-family:'Playfair Display',serif;font-size:.92rem;cursor:pointer;letter-spacing:.05em;transition:all .2s;text-transform:uppercase;}
 .btn-re:hover{background:var(--gold);color:var(--bg);}
+#retryResultsDiv{margin-top:.5rem;}
 </style>
 </head>
 <body>
 <div id="app">
+
+<!-- ═══════════════════ SPLASH ═══════════════════ -->
 <div id="splash">
   <div class="orn">✦ Quiz Literario ✦</div>
   <div class="main-title">Nada</div>
   <div class="sub">Carmen Laforet, 1945</div>
   <div class="auth">Literatura española · Posguerra · 2.º Bachillerato</div>
   <div class="hdiv"></div>
-  <p class="desc">Banco de 600 preguntas sobre <em>Nada</em>, su autora y el contexto literario. Cada sesión extrae 20 preguntas según la dificultad elegida.</p>
-  <div class="stats">
-    <div class="sb"><span class="sn">200</span><span class="sl">ABCD</span></div>
-    <div class="sb"><span class="sn">200</span><span class="sl">V / F</span></div>
-    <div class="sb"><span class="sn">200</span><span class="sl">Escribir</span></div>
-    <div class="sb"><span class="sn">20</span><span class="sl">Por sesión</span></div>
+
+  <!-- Mode selector -->
+  <div class="diff-title">Selecciona modo</div>
+  <div class="diff-wrap" id="modeWrap">
+    <button class="diff-btn sel" id="modeGenBtn" onclick="selMode('general',this)">Preguntas generales</button>
+    <button class="diff-btn" id="modeObrasBtn" onclick="selMode('obras',this)">Autores y Obras</button>
   </div>
-  <div class="diff-title">Selecciona dificultad</div>
-  <div class="diff-wrap">
-    <button class="diff-btn sel" onclick="selDiff('f',this)">Fácil</button>
-    <button class="diff-btn" onclick="selDiff('n',this)">Normal</button>
-    <button class="diff-btn" onclick="selDiff('d',this)">Difícil</button>
+
+  <!-- General mode options -->
+  <div class="mode-opts" id="generalOpts">
+    <p class="desc">Banco de 600 preguntas sobre <em>Nada</em>, su autora y el contexto literario. Cada sesión extrae 20 preguntas según la dificultad elegida.</p>
+    <div class="stats">
+      <div class="sb"><span class="sn">200</span><span class="sl">ABCD</span></div>
+      <div class="sb"><span class="sn">200</span><span class="sl">V / F</span></div>
+      <div class="sb"><span class="sn">200</span><span class="sl">Escribir</span></div>
+      <div class="sb"><span class="sn">20</span><span class="sl">Por sesión</span></div>
+    </div>
+    <div class="diff-title">Selecciona dificultad</div>
+    <div class="diff-wrap" id="diffWrap">
+      <button class="diff-btn sel" onclick="selDiff('f',this)">Fácil</button>
+      <button class="diff-btn" onclick="selDiff('n',this)">Normal</button>
+      <button class="diff-btn" onclick="selDiff('d',this)">Difícil</button>
+    </div>
+    <div class="diff-info" id="diffInfo">8 opción múltiple · 10 V/F · 2 escritura</div>
   </div>
-  <div class="diff-info" id="diffInfo">8 opción múltiple · 10 V/F · 2 escritura</div>
+
+  <!-- Obras mode options -->
+  <div class="mode-opts" id="obrasOpts" style="display:none">
+    <p class="desc">17 preguntas sobre autores y obras del temario. Cada pregunta es de opción múltiple (ABC) o respuesta abierta, en ambas direcciones: autor → obra y obra → autor.</p>
+    <div class="stats">
+      <div class="sb"><span class="sn">17</span><span class="sl">Preguntas</span></div>
+      <div class="sb"><span class="sn">ABC</span><span class="sl">/ Abierta</span></div>
+      <div class="sb"><span class="sn">↔</span><span class="sl">Autor↔Obra</span></div>
+    </div>
+  </div>
+
   <button class="btn-start" onclick="startQuiz()">Comenzar</button>
 </div>
 
+<!-- ═══════════════════ QUIZ ═══════════════════ -->
 <div id="quiz">
   <div class="qhdr">
     <div class="qlogo">Nada Quiz</div>
     <div class="qmeta">
       <span class="qcnt" id="qCnt">1 / 20</span>
-      <div class="sc">Puntos: <span id="scLive">0</span></div>
+      <div class="sc"><span id="scLabel">Puntos: </span><span id="scLive">0</span></div>
     </div>
   </div>
   <div class="prg"><div class="pf" id="pf" style="width:0%"></div></div>
+  <div class="retry-badge" id="retryBadge">↺ Repaso de incorrectas</div>
   <div class="badge" id="qBadge"></div>
   <div class="qt" id="qText"></div>
   <div id="qBody"></div>
@@ -124,30 +159,59 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   <button class="btn-next" id="btnNext" onclick="nextQ()">Siguiente →</button>
 </div>
 
+<!-- ═══════════════════ CHECKPOINT ═══════════════════ -->
+<div id="checkpoint">
+  <div class="orn">✦ Primera ronda ✦</div>
+  <div class="rt">Ronda completada</div>
+  <div class="rpct" id="cpPct"></div>
+  <div class="rgr" id="cpGr"></div>
+  <div class="cp-score-row">
+    <div class="ri"><span class="rn" style="color:var(--ok)" id="cpC">0</span><span class="rl">Correctas</span></div>
+    <div class="ri"><span class="rn" style="color:var(--err)" id="cpW">0</span><span class="rl">Incorrectas</span></div>
+    <div class="ri"><span class="rn" style="color:var(--gold)" id="cpT">0</span><span class="rl">Total</span></div>
+  </div>
+  <p id="cpMsg" style="color:var(--muted);margin-bottom:1.5rem;font-size:.95rem;"></p>
+  <div class="cp-actions">
+    <button class="btn-start" onclick="startRetry()">Repasar incorrectas →</button>
+    <button class="btn-re" onclick="skipRetry()">Saltar al resultado →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════ RESULTS ═══════════════════ -->
 <div id="results">
   <div class="orn">✦ Resultado ✦</div>
   <div class="rt">Cuestionario completado</div>
+
+  <p class="round-label" id="r1Label">Primera ronda</p>
   <div class="rpct" id="rPct"></div>
-  <div class="rgr" id="rGr"></div>
   <div class="rbd">
     <div class="ri"><span class="rn" style="color:var(--ok)" id="rC">0</span><span class="rl">Correctas</span></div>
     <div class="ri"><span class="rn" style="color:var(--err)" id="rW">0</span><span class="rl">Incorrectas</span></div>
     <div class="ri"><span class="rn" style="color:var(--gold)" id="rT">20</span><span class="rl">Total</span></div>
   </div>
+
+  <div id="retryResultsDiv" style="display:none">
+    <div class="hdiv"></div>
+    <p class="round-label">Repaso de incorrectas</p>
+    <div class="rbd">
+      <div class="ri"><span class="rn" style="color:var(--ok)" id="rRC">0</span><span class="rl">Correctas</span></div>
+      <div class="ri"><span class="rn" style="color:var(--err)" id="rRW">0</span><span class="rl">Incorrectas</span></div>
+      <div class="ri"><span class="rn" style="color:var(--gold)" id="rRT">0</span><span class="rl">Total repaso</span></div>
+    </div>
+  </div>
+
+  <div class="rgr" id="rGr"></div>
   <button class="btn-re" onclick="goSplash()">Volver al inicio</button>
 </div>
-</div>
+
+</div><!-- #app -->
 
 <script>
 // ══════════════════════════════════════════════════════
-// BANCO DE PREGUNTAS
-// abcd: [pregunta, [A,B,C,D], idx_correcto, explicación]
-// tf:   [pregunta, bool, explicación]
-// sa:   [pregunta, [respuestas_válidas], explicación]
+// BANCO DE PREGUNTAS — MODO GENERAL
 // ══════════════════════════════════════════════════════
 
 const ABCD=[
-// ── CONTEXTO HISTÓRICO (1-40) ──
 ["¿Qué factor describe 'las fronteras cerradas a toda influencia nociva'?",["Escasez editorial","Tendencias escapistas","Aislamiento y censura","Desaparición de los modelos"],2,"El aislamiento y censura implicaba fronteras cerradas y la exigencia del plácet eclesial y político para publicar."],
 ["¿Qué factor de la posguerra favoreció el auge de traducciones de autores poco comprometidos?",["Aislamiento y censura","Tendencias escapistas","Desaparición de los modelos","Escasez editorial"],3,"La escasez de producción nacional favoreció el auge de traducciones de autores poco comprometidos."],
 ["¿Qué le ocurrió a García Lorca tras la Guerra Civil?",["Se exilió en México con Sender","Permaneció en España junto a Aleixandre","Se exilió en Francia con Cernuda","Fue fusilado"],3,"García Lorca fue fusilado. Salinas, Cernuda, Guillén y Alberti partieron al exilio."],
@@ -188,7 +252,6 @@ const ABCD=[
 ["¿Cuál de estos autores NO es de los años 50 según el documento?",["Ignacio Aldecoa","Ana María Matute","Rafael Sánchez Ferlosio","Luis Martín Santos"],3,"Luis Martín Santos pertenece a los años 60 (Tiempo de silencio, 1962), no a los 50."],
 ["¿Qué incorporación política impulsó cambios en los años 50?",["La incorporación de España al Consejo de Europa","La incorporación de España al Pacto de Varsovia","La incorporación de España a la OTAN","La incorporación de España a la ONU en 1955"],3,"La incorporación de España a la ONU en 1955 es uno de los factores socioeconómicos que impulsaron la narrativa de compromiso social."],
 ["¿Cuál de estas afirmaciones sobre el realismo crítico de los 50 es correcta?",["Es sinónimo de conductismo: ambos solo registran conducta y diálogos","Solo registra conducta externa sin análisis de desigualdades","Tiene influencia de la generación perdida norteamericana y mayor denuncia que el objetivismo","Es idéntico al objetivismo, sin diferencias formales"],2,"El realismo crítico implica mayor denuncia directa y análisis de desigualdades, con influencia de la generación perdida norteamericana."],
-// ── BIOGRAFÍA (41-80) ──
 ["¿En qué ciudad nació Carmen Laforet?",["Madrid","Las Palmas de Gran Canaria","Toledo","Barcelona"],3,"Carmen Laforet nació en Barcelona el 6 de septiembre de 1921."],
 ["¿En qué año nació Carmen Laforet?",["1918","1923","1930","1921"],3,"Carmen Laforet nació el 6 de septiembre de 1921."],
 ["¿En qué ciudad murió Carmen Laforet?",["Barcelona","Toledo","Las Palmas de Gran Canaria","Madrid"],3,"Laforet murió en Madrid el 28 de febrero de 2004."],
@@ -230,7 +293,6 @@ const ABCD=[
 ["¿Cuántos años después de la publicación de Nada (1945) recibió Laforet el Premio Fastenrath?",["Siete","Cinco","Veintidós","Tres"],3,"De 1945 a 1948 hay tres años."],
 ["¿Cuántos años hay entre La insolación (1963) y Al volver la esquina (2004)?",["22","24","76","41"],3,"De 1963 a 2004 hay 41 años."],
 ["¿Qué rasgos tenía la madre de Laforet según el documento?",["Madrileña de origen noble y vocación religiosa","Barcelonesa de familia burguesa y amante del arte","Andaluza de origen campesino y gran cocinera","Toledana de origen humilde, gran energía espiritual e inteligencia"],3,"La madre era toledana de origen humilde, de gran energía espiritual e inteligencia."],
-// ── ANÁLISIS DE NADA (81-140) ──
 ["¿Cuál es el nombre de la protagonista de Nada?",["Margarita","Gloria","Ena","Andrea"],3,"La protagonista y narradora de Nada es Andrea."],
 ["¿Para qué llega Andrea a Barcelona?",["Para buscar trabajo como crítica literaria","Para vivir con su tío Román","Para reunirse con Ena","Para estudiar Filosofía y Letras"],3,"Andrea llega a Barcelona para estudiar Filosofía y Letras y se instala en casa de sus abuelos."],
 ["¿Cómo era la casa de la calle Aribau cuando llega Andrea?",["Un hogar próspero que aún conservaba el esplendor de años anteriores","Un piso vacío que Andrea debía acondicionar","Una pensión universitaria llena de jóvenes","Un espacio deprimente habitado por personajes desequilibrados"],3,"Lo que fue un hogar próspero es ahora un espacio deprimente habitado por personajes desequilibrados."],
@@ -261,54 +323,37 @@ const ABCD=[
 ["¿Qué figuras retóricas abundan en los fragmentos narrativos de Nada?",["Alegorías, hipérboles y paradojas","Onomatopeyas, anáforas y polisíndeton","Aliteraciones, epítetos y apóstrofes","Sinestesias, personificaciones, metáforas y comparaciones"],3,"En los fragmentos narrativos abundan sinestesias, personificaciones, metáforas y comparaciones."],
 ["¿Qué recurso narrativo deja intrigas secundarias sin resolver en Nada?",["Analepsis","Conductismo","Prolepsis","Elusión narrativa"],3,"La elusión narrativa mantiene el interés mediante intrigas secundarias que no se resuelven del todo."],
 ["¿Cuáles son los capítulos que abordan el tema de la emancipación femenina?",["V, X, XII, XVIII, XIX","XIII, XVIII y XXV","I-IX (toda la primera parte)","I, X, XVIII, XX, XXV"],3,"El tema de la emancipación femenina es recurrente en los capítulos I, X, XVIII, XX y XXV."],
-["¿Cuál de estas intrigas deja sin resolver la elusión narrativa?",["Por qué Angustias entró al convento","Cuántos hijos tiene la abuela de Andrea","Qué relación exacta tienen Pons y Andrea","Qué fue de Andrea después de Barcelona"],3,"La elusión narrativa deja sin resolver: qué papel tuvo Román en la guerra, sus relaciones sentimentales y qué fue de Andrea después."],
 ["¿Cuál es el curso académico en que transcurre la acción de Nada?",["1936-1937","1940-1941","1945-1946","1939-1940"],3,"La acción transcurre durante el curso académico 1939-1940."],
-["¿Cuántos capítulos comprende la tercera parte de Nada (XIX-XXV)?",["5","9","6","7"],3,"La tercera parte va del capítulo XIX al XXV: son 7 capítulos."],
-["¿Cuál de estos capítulos pertenece a la segunda parte de Nada?",["Cap. IX","Cap. XIX","Cap. XXV","Cap. XV"],3,"La segunda parte va del capítulo X al XVIII. El cap. XV pertenece a ella."],
-["¿Cuál es la afirmación correcta sobre la narración de Nada?",["Andrea narra en tercera persona omnisciente","Andrea narra en primera persona desde el presente de los hechos","Andrea narra en segunda persona dirigiéndose al lector","Andrea narra en primera persona desde un punto posterior a los hechos"],3,"El narrador homodiegético de Nada es en primera persona y narra desde un punto posterior a los hechos."],
+["¿Cuál de estas afirmaciones sobre la narración de Nada es correcta?",["Andrea narra en tercera persona omnisciente","Andrea narra en primera persona desde el presente de los hechos","Andrea narra en segunda persona dirigiéndose al lector","Andrea narra en primera persona desde un punto posterior a los hechos"],3,"El narrador homodiegético de Nada es en primera persona y narra desde un punto posterior a los hechos."],
 ["¿Qué papel tiene Margarita en la novela?",["Es la criada de la familia de Ena","Es la hermana de Ena","Es la abuela de Ena","Es la madre de Ena"],3,"Margarita es la madre de Ena. En el cap. XIX confiesa su visión de la emancipación."],
 ["¿Qué dos técnicas descriptivas combina la prosa de Nada?",["Conductismo y objetivismo","Tremendismo y realismo crítico","Analepsis y prolepsis","Impresionismo y expresionismo"],3,"La descripción en Nada combina impresionismo (percepción subjetiva) y expresionismo (animalización de antipáticos)."],
 ["¿Para qué sirve la animalización en Nada?",["Para describir positivamente a los personajes bondadosos","Para crear valor simbólico en los espacios interiores","Para anticipar hechos futuros mediante prolepsis","Para degradar a los personajes antipáticos"],3,"La animalización es el recurso expresionista de degradación de los personajes antipáticos."],
 ["¿Qué distingue el impresionismo del expresionismo en Nada?",["El impresionismo deforma a los antipáticos; el expresionismo transmite subjetividad","Son técnicas sinónimas en el contexto de Nada","El impresionismo es técnica del conductismo; el expresionismo del objetivismo","El impresionismo transmite la percepción subjetiva de Andrea; el expresionismo deforma a los antipáticos"],3,"Impresionismo: percepción subjetiva de Andrea. Expresionismo: deformación por animalización."],
 ["¿En qué se diferencia Nada del tremendismo de La familia de Pascual Duarte?",["En el número de partes y capítulos","En que Pascual Duarte es de los años 50 y Nada de los 40","En que Nada usa conductismo y Pascual Duarte objetivismo","En que Nada tiene enfoque existencial frente al crudo tremendismo de Cela"],3,"Nada tiene enfoque existencial, diferenciándose del tremendismo crudo de La familia de Pascual Duarte."],
 ["La narración homodiegética de Andrea implica que:",["Andrea actúa como cámara cinematográfica sin implicarse","Andrea narra la historia de otro personaje desde fuera","Andrea usa el conductismo para registrar solo conducta y diálogos","Andrea narra su propia historia participando en los hechos"],3,"Homodiegético: Andrea narra su propia historia desde un punto posterior a los hechos."],
-["¿Cuál de estas obras es de Laforet y fue publicada en el mismo año de la muerte de la autora?",["La insolación (1963)","La isla y los demonios (1952)","Puedo contar contigo (2003)","Al volver la esquina (2004)"],3,"Al volver la esquina se publicó póstumamente en 2004, el mismo año de la muerte de Laforet."],
-// ── DIFÍCILES MIXTAS (141-200) ──
+["¿Cuál de estas obras es de Laforet y fue publicada el mismo año de su muerte?",["La insolación (1963)","La isla y los demonios (1952)","Puedo contar contigo (2003)","Al volver la esquina (2004)"],3,"Al volver la esquina se publicó póstumamente en 2004, el mismo año de la muerte de Laforet."],
 ["¿Cuál de estos premios obtuvo Nada pero no La mujer nueva?",["Premio Menorca de Novela","Premio Nacional de Literatura","Premio Fastenrath","Premio Nadal"],3,"Nada ganó el Premio Nadal y el Fastenrath. La mujer nueva ganó el Menorca y el Nacional, no el Nadal."],
 ["¿Cuántos tomos llegó a publicar Laforet en vida de la trilogía Tres pasos fuera del tiempo?",["Tres (la trilogía completa)","Dos en vida: La insolación y Al volver la esquina","Ninguno; toda la trilogía es póstuma","Solo uno: La insolación (el segundo fue póstumo)"],3,"Solo La insolación (1963) fue publicada en vida. Al volver la esquina (2.º tomo) fue póstuma, en 2004."],
-["¿Cuántos años hay entre el nacimiento de Laforet (1921) y la publicación de Nada (1945)?",["22","76","7","24"],3,"De 1921 a 1945 hay 24 años, aunque Laforet escribió Nada a los 22."],
 ["¿En qué año publicó Laforet Puedo contar contigo?",["2004","2009","1963","2003"],3,"Puedo contar contigo fue publicado en 2003."],
 ["¿Cuántos años después de La isla y los demonios publicó Laforet La mujer nueva?",["7","22","5","3"],3,"La isla... es de 1952 y La mujer nueva de 1955: tres años de diferencia."],
 ["¿Cuántos años estuvo Laforet casada con Cerezales?",["22","5","3","24"],3,"Laforet se casó en 1946 y se separó en 1970: 24 años de matrimonio."],
-["¿Cuántos años entre La insolación (1963) y Al volver la esquina (2004)?",["22","76","24","41"],3,"De 1963 a 2004 hay 41 años."],
 ["¿Cuál de estas afirmaciones sobre el Premio Fastenrath es correcta?",["Lo ganó La mujer nueva en 1955","Lo ganó Nada en 1948, tres años después de su publicación","Lo ganó Nada en 1945, el mismo año de su publicación","Lo ganó La isla y los demonios en 1952"],1,"El Premio Fastenrath de la RAE lo obtuvo Nada en 1948, tres años después de su publicación en 1945."],
 ["¿Cuál de las siguientes obras NO la publicó Carmen Laforet?",["Nada","La insolación","La isla y los demonios","El Jarama"],3,"El Jarama es de Rafael Sánchez Ferlosio, no de Laforet."],
-["¿Cuántos años after Nada (1945) publicó Laforet La isla y los demonios?",["22","3","11","7"],3,"De 1945 a 1952 hay 7 años."],
 ["¿Cuál de estas obras es la primera de la trilogía Tres pasos fuera del tiempo?",["La isla y los demonios","Al volver la esquina","Puedo contar contigo","La insolación"],3,"La insolación (1963) es el primer tomo de la trilogía inacabada Tres pasos fuera del tiempo."],
-["¿Cuántos años después de La mujer nueva (1955) publicó Laforet La insolación?",["3","22","5","8"],3,"De 1955 a 1963 hay 8 años."],
 ["¿Qué corriente literaria comparte época con Nada (1945) en los años 40?",["El conductismo de El Jarama","El realismo crítico de los 50","El tremendismo de La familia de Pascual Duarte","La novela experimental de los 60"],2,"En los años 40 conviven el tremendismo de Cela y el enfoque existencial de Nada, junto a Delibes y Matute."],
 ["¿Cuál de estas intrigas SÍ se resuelve en Nada (no queda por elusión)?",["Qué papel tuvo Román en la guerra","Qué fue de Andrea después de Barcelona","El suicidio de Román con cuchilla de afeitar","Las relaciones sentimentales de Román"],2,"El suicidio de Román sí se narra en la novela. Las intrigas no resueltas son su papel en la guerra, sus relaciones y el destino posterior de Andrea."],
 ["¿Qué ocurre con Ena justo antes del suicidio de Román?",["Ena muere en un accidente","Ena se reconcilia con Román","Ena se casa con Pons","Ena huye a Madrid"],3,"En la tercera parte, Ena huye a Madrid y poco después Román se suicida."],
-["¿Cuál de estos autores NO forma parte de los autores del exilio a memorizar según el documento?",["Francisco Ayala","Ramón J. Sender","Blas de Otero","Ninguno: los tres son del exilio"],2,"Blas de Otero es un poeta desarraigado de los años 40, no un autor del exilio. Los del exilio a memorizar son Sender y Ayala."],
 ["¿Cuántos personajes femeninos nombra el documento explícitamente en Nada?",["Cuatro (Gloria, Angustias, Ena, Andrea)","Cinco (Gloria, Angustias, la Abuela, Margarita, Ena)","Seis (Gloria, tía Angustias, la Abuela, la criada, Margarita y Ena)","Tres (Ena, Angustias, Margarita)"],2,"El documento nombra seis personajes femeninos: Gloria, tía Angustias, la Abuela, la criada, Margarita y Ena."],
-["¿Cuál de estas combinaciones de espacios y simbolismos de Nada es correcta?",["Casa Aribau = libertad; universidad = opresión","Universidad = opresión; calle = frustración","Cuarto de baño de Andrea = esperanza; calle = frustración","Casa Aribau = opresión; universidad y calles = libertad"],3,"Los espacios interiores (Aribau, cuarto de baño) = opresión. Los exteriores (universidad, calle, barrios) = libertad."],
-["¿Cuántos años tiene Andrea cuando llega a Barcelona si el curso es 1939-40 y Laforet lo vivió a los 18?",["11","22","25","18"],3,"Laforet llegó a Barcelona en septiembre de 1939, cuando tenía 18 años (nació en 1921)."],
-["¿Cuál de estas afirmaciones sobre la estructura de Nada es correcta?",["1.ª parte: I-IX (oct-feb); 2.ª: X-XVIII (mar-jun); 3.ª: XIX-XXV (jul-sep)","1.ª parte: I-IX (mar-jun); 2.ª: X-XVIII (oct-feb); 3.ª: XIX-XXV (jul-sep)","1.ª parte: I-XII (oct-feb); 2.ª: XIII-XX (mar-jun); 3.ª: XXI-XXV (jul-sep)","1.ª parte: I-IX (jul-sep); 2.ª: X-XVIII (oct-feb); 3.ª: XIX-XXV (mar-jun)"],0,"La estructura correcta: 1.ª oct-feb (I-IX), 2.ª mar-jun (X-XVIII), 3.ª jul-sep (XIX-XXV)."],
+["¿Cuántos años tiene Andrea cuando llega a Barcelona si el curso es 1939-40?",["11","22","25","18"],3,"Laforet llegó a Barcelona en septiembre de 1939, cuando tenía 18 años (nació en 1921)."],
 ["¿Cuántos años hay entre la publicación de Nada (1945) y la muerte de Laforet (2004)?",["22","59","41","76"],1,"De 1945 a 2004 hay 59 años."],
-["La madre de Laforet tenía 'gran energía espiritual e inteligencia' y era de origen:",["Barcelonés noble","Madrileño burgués","Canario humilde","Toledano humilde"],3,"La madre era toledana de origen humilde, de gran energía espiritual e inteligencia."],
-["¿Cuál de estos autores de los años 50 aparece TAMBIÉN en la lista de los años 40?",["Ignacio Aldecoa","Ana María Matute","Juan Marsé","Rafael Sánchez Ferlosio"],1,"Ana María Matute aparece entre los autores que 'renacen el género' en los 40 y en la lista de los 50."],
-["¿Qué corriente literaria está vinculada al autor más directamente a Nada en los años 40?",["Realismo social","Tremendismo","Conductismo","Enfoque existencial y angustiado"],3,"Nada (1945) tiene un enfoque existencial y angustiado, diferente al tremendismo puro."],
 ["¿Cuántos años separan el nacimiento de Laforet (1921) de su muerte (2004)?",["76","82","59","83"],3,"De 1921 a 2004 hay 83 años."],
 ["¿Cuál de estas afirmaciones sobre las prolepsis de Nada es correcta?",["Aparecen en los capítulos I, X, XVIII, XX y XXV y evocan el pasado anterior a la guerra","Aparecen en los capítulos V, X, XII, XVIII y XIX y delatan escritura posterior a la estancia","Aparecen solo en el capítulo XIX con la confesión de Margarita","Aparecen en los capítulos XIII y XVIII donde se dan datos físicos de Andrea"],1,"Las prolepsis en los capítulos V, X, XII, XVIII y XIX delatan que la escritura es posterior a la estancia."],
 ["¿Cuál de estos rasgos de Nada corresponde al impresionismo y NO al expresionismo?",["Animalización de personajes antipáticos","Deformación de rasgos mediante la degradación","Valor simbólico de la ciudad y sus edificios","Descripción objetiva de conducta externa"],2,"El valor simbólico de la ciudad gracias a la percepción subjetiva de Andrea es rasgo del impresionismo."],
-["¿Cuál fue el año de nacimiento de Carmen Laforet?",["1918","1923","1930","1921"],3,"Carmen Laforet nació el 6 de septiembre de 1921."],
 ["¿Cuántos años pasaron entre el traslado a Las Palmas (1923) y el regreso a Barcelona (1939)?",["22","11","7","16"],3,"De 1923 a 1939 hay 16 años."],
-["¿Cuántos años tienen Laforet al publicarse La mujer nueva (1955)?",["22","34","41","11"],1,"Laforet nació en 1921. En 1955 tenía 34 años."],
-["¿Cuál de estos autores escribió tanto obras en los años 40 como en los 50 según el documento?",["Ignacio Aldecoa","Rafael Sánchez Ferlosio","Ana María Matute","Francisco Ayala"],2,"Ana María Matute aparece en las listas de los años 40 (renueva el género) y los años 50."]
+["¿Cuántos años tenía Laforet al publicarse La mujer nueva (1955)?",["22","34","41","11"],1,"Laforet nació en 1921. En 1955 tenía 34 años."]
 ];
 
 const TF=[
-// CONTEXTO (1-40)
 ["La Guerra Civil española supuso una ruptura profunda en la evolución de la cultura española respecto a las corrientes europeas.",true,"Así lo afirma el documento."],
 ["El panorama cultural de la posguerra quedó condicionado por tres factores clave: aislamiento, escasez editorial y tendencias escapistas.",false,"Fueron cuatro factores: aislamiento/censura, desaparición de modelos, escasez editorial y tendencias escapistas."],
 ["Aleixandre y Dámaso Alonso se exiliaron en México junto a Cernuda, Guillén y Alberti.",false,"Aleixandre y Dámaso Alonso permanecieron en España. Los que se exiliaron fueron Salinas, Cernuda, Guillén y Alberti."],
@@ -345,11 +390,9 @@ const TF=[
 ["El objetivo de la generación de los 50 era dar testimonio de la realidad española y estimular el cambio social.",true,"El documento lo afirma al definir esa generación."],
 ["Ernesto Sábato es uno de los cuatro autores del Boom hispanoamericano citados en el documento.",true,"El documento cita a García Márquez, Cortázar, Borges y Sábato."],
 ["Juan Goytisolo aparece únicamente en la lista de autores de los años 50, no en la de los 60.",false,"Juan Goytisolo aparece en la lista de los 50 y también en los 60 (novelas prohibidas por la censura)."],
-["La imagen del narrador como 'cámara cinematográfica' corresponde al conductismo, la variante más extrema del objetivismo.",false,"La imagen de la 'cámara cinematográfica' corresponde al objetivismo en general; el conductismo es su variante máxima."],
 ["Las migraciones campo-ciudad y la incorporación a la ONU en 1955 impulsaron la narrativa de compromiso social de los 50.",true,"El documento los cita como cambios socioeconómicos que impulsaron esa narrativa."],
 ["La renovación técnica de los 60 también incluye el descubrimiento de los autores exiliados españoles.",true,"El documento lo cita como uno de los cuatro factores de la renovación de los 60."],
 ["La familia de Pascual Duarte (1942) y Nada (1945) pertenecen ambas al tremendismo puro de los años 40.",false,"La familia... inaugura el tremendismo; Nada tiene un enfoque existencial diferente."],
-// BIOGRAFÍA (41-80)
 ["Carmen Laforet nació en Barcelona el 6 de septiembre de 1921.",true,"El documento lo indica explícitamente."],
 ["Carmen Laforet murió en Madrid el 28 de febrero de 2004 a los 82 años.",true,"Nació en 1921 y murió el 28 de febrero de 2004: 82 años."],
 ["Laforet escribió Nada a los 18 años, en pocos meses.",false,"Laforet escribió Nada a los 22 años, no a los 18."],
@@ -381,14 +424,10 @@ const TF=[
 ["Laforet tardó 18 años en publicar su siguiente novela tras Nada (1945): La insolación (1963).",true,"De 1945 a 1963 hay 18 años."],
 ["Cristina Cerezales publicó Música Blanca como tercer tomo de la trilogía Tres pasos fuera del tiempo.",false,"Música Blanca es un diálogo sin palabras de Cristina Cerezales con su madre, no el tercer tomo de la trilogía."],
 ["Laforet y Cerezales se separaron 24 años después de su matrimonio.",true,"Se casaron en 1946 y se separaron en 1970: 24 años."],
-["Laforet publicó La isla y los demonios el mismo año que La mujer nueva (1955).",false,"La isla y los demonios se publicó en 1952 y La mujer nueva en 1955."],
 ["Nada fue elogiada, entre otros, por Juan Ramón Jiménez, Ramón Sender y Azorín.",true,"El documento los cita explícitamente."],
 ["La madre de Laforet murió cuando Carmen tenía once años; una madrastra confirmó, según sus palabras, la veracidad de los cuentos de hadas.",true,"El documento lo afirma literalmente en la biografía."],
 ["Al volver la esquina se publicó en vida de Laforet en 1975.",false,"Al volver la esquina fue publicado póstumamente en 2004, no en 1975."],
 ["Puedo contar contigo trata sobre vida familiar, dificultades de ser mujer escritora e inseguridades ante su obra.",true,"El documento describe así el contenido de las 76 cartas."],
-["La madre de Ena y la madre de Laforet son el mismo personaje dentro de la ficción de Nada.",false,"Margarita es la madre de Ena, un personaje de ficción. No se debe confundir con la madre biográfica de Laforet."],
-["Carmen Laforet nació 3 años antes del traslado familiar a Las Palmas de Gran Canaria.",true,"Laforet nació en 1921 y el traslado fue en 1923: 2 años de diferencia. (FALSO: son 2 años, no 3)"],
-// ANÁLISIS NADA (81-120)
 ["La protagonista y narradora de Nada se llama Andrea.",true,"Andrea es la protagonista y narradora homodiegética de Nada."],
 ["Andrea llega a Barcelona para estudiar Medicina y vive con sus tíos Juan y Román.",false,"Andrea llega a estudiar Filosofía y Letras y vive con sus abuelos (no con sus tíos)."],
 ["La casa de la calle Aribau, que fue un hogar próspero, es ahora un espacio deprimente habitado por personajes desequilibrados.",true,"El documento lo indica así al describir el argumento."],
@@ -415,35 +454,25 @@ const TF=[
 ["La técnica expresionista en Nada se manifiesta en la animalización de los personajes antipáticos.",true,"El documento lo afirma al describir el expresionismo como deformación mediante animalización."],
 ["En los fragmentos narrativos de Nada abundan sinestesias, personificaciones, metáforas y comparaciones.",true,"El documento lo afirma explícitamente."],
 ["La elusión narrativa de Nada resuelve completamente todas las intrigas secundarias al final de la novela.",false,"La elusión narrativa deja intrigas sin resolver: el papel de Román en la guerra, sus relaciones y el destino de Andrea."],
-["Nada sigue la estructura lineal clásica de inicio-nudo-desenlace pero con final abierto.",false,"La novela no sigue la estructura lineal clásica; mantiene el interés mediante la elusión narrativa."],
 ["Las prolepsis de Nada delatan que la escritura es posterior a la estancia de Andrea en Barcelona.",true,"Las prolepsis en los capítulos V, X, XII, XVIII y XIX lo delatan."],
 ["La animalización en Nada es el recurso expresionista para degradar a los personajes antipáticos.",true,"El documento lo afirma al describir el expresionismo."],
 ["La ciudad de Barcelona y sus edificios adquieren valor simbólico en Nada gracias al expresionismo.",false,"El valor simbólico de la ciudad se debe al impresionismo (percepción subjetiva de Andrea), no al expresionismo."],
-// DIFÍCILES MIXTAS TF (121-200)
 ["La primera parte de Nada abarca los capítulos I-IX (oct-feb); la segunda, X-XVIII (mar-jun); la tercera, XIX-XXV (jul-sep).",true,"Así está descrita la estructura en el documento."],
 ["El tema de la emancipación femenina en Nada aparece en los capítulos I, X, XVIII, XX y XXV; el XIX incluye la confesión de Margarita.",true,"El documento lo señala así al listar los capítulos del tema central."],
 ["Juan, hermano de Román, es más sofisticado e inteligente que él pero igual de oscuro.",false,"Juan es más brutal y menos sofisticado que Román."],
 ["Margarita, la madre de Ena, confiesa su visión de la emancipación en el capítulo XIX.",true,"El documento lo indica explícitamente."],
 ["La elusión narrativa deja sin resolver qué papel tuvo Román en la guerra, sus relaciones sentimentales y qué fue de Andrea.",true,"El documento cita exactamente estas tres incógnitas no resueltas."],
-["Nada tiene un enfoque existencial y angustiado que la distingue del realismo social de los años 50.",false,"Nada se distingue del tremendismo puro de los 40 (La familia...). El realismo social es de los 50, posterior a Nada."],
 ["La combinación de impresionismo y expresionismo es la técnica descriptiva de Nada según el análisis.",true,"El documento lo afirma en la sección de forma y estilo."],
 ["El curso académico 1939-1940 corresponde exactamente al período narrado en Nada.",true,"El documento lo indica al hablar del tiempo de la novela."],
 ["La narración homodiegética de Nada implica que Andrea participa en los hechos que narra.",true,"Homodiegético significa que el narrador participa en la historia que narra."],
 ["La ciudad y sus edificios adquieren valor simbólico en Nada gracias a la percepción subjetiva de Andrea, rasgo del impresionismo.",true,"El documento lo afirma al describir la técnica impresionista."],
-["Las sinestesias en Nada son figuras retóricas que combinan percepciones de diferentes sentidos.",true,"La sinestesia es la figura que mezcla percepciones sensoriales; es una de las que abundan en Nada."],
 ["Puedo contar contigo (2003) contiene 76 cartas que tratan sobre vida familiar, dificultades de ser mujer escritora e inseguridades ante la obra de Laforet.",true,"El documento lo especifica así."],
-["La isla y los demonios (1952) y La mujer nueva (1955) se publicaron ambas con menos de cinco años de diferencia.",true,"De 1952 a 1955 hay 3 años, menos de cinco."],
 ["Nada (1945) fue elogiada por Juan Ramón Jiménez, de cuya obra proceden el título y la cita inicial de la novela.",true,"El documento lo afirma explícitamente."],
 ["La mujer nueva obtuvo el Premio Fastenrath de la Real Academia de la Lengua Española en 1955.",false,"El Premio Fastenrath lo obtuvo Nada en 1948. La mujer nueva obtuvo el Menorca de Novela (1955) y el Nacional de Literatura (1956)."],
 ["Nada obtuvo el primer Premio Nadal y fue también considerada el libro más vendido del momento.",true,"El documento lo indica literalmente."],
 ["Al volver la esquina es el primer tomo de la trilogía Tres pasos fuera del tiempo, publicado en 1963.",false,"Al volver la esquina es el segundo tomo y fue publicado póstumamente en 2004. La insolación es el primero (1963)."],
 ["La animalización y la deformación de rasgos son técnicas del expresionismo de Nada.",true,"El documento lo afirma en la sección de estilo."],
-["Según el documento, el narrador de Nada actúa como observador pasivo sin nunca intervenir en la acción.",false,"El documento describe a Andrea como 'observadora pasiva' en términos de actitud, pero sí participa en los hechos al ser narradora homodiegética."],
 ["Las prolepsis de Nada se localizan en los capítulos V, X, XII, XVIII y XIX.",true,"El documento lo señala explícitamente."],
-["Nada trata el rechazo del matrimonio y el amor romántico como parte de la lucha contra los patrones sociales.",true,"El documento lo menciona entre los temas de la novela."],
-["El Premio Nadal obtenido por Nada fue el primero de la historia de ese premio.",true,"El documento lo indica: Nada obtuvo el primer Premio Nadal."],
-["La segunda parte de Nada (cap. X-XVIII) muestra a Andrea abriéndose al exterior: universidad, amistad con Ena y Pons.",true,"El documento lo indica al describir la segunda parte."],
-["Los tres factores de la renovación técnica de los 60 son: cansancio de la novela social, revalorización de lo formal, e influencia del Boom y los exiliados.",false,"Son cuatro factores, no tres: el cuarto es la novela estructural o experimental como resultado."],
 ["Laforet escribió Nada a los 22 años, en pocos meses, antes de terminar la carrera de Filosofía y Letras.",true,"El documento afirma que escribió Nada a los 22 años y que no terminó la carrera."],
 ["La amistad entre Andrea y Ena es descrita como 'tabla de salvación frente al entorno hostil'.",true,"El documento usa exactamente esta expresión al hablar del tema de la amistad."],
 ["La guerra civil como trauma colectivo es uno de los temas de Nada.",true,"El documento lo cita entre los temas: 'la Guerra Civil como trauma colectivo'."],
@@ -453,7 +482,6 @@ const TF=[
 ];
 
 const SA=[
-// DATOS CONCRETOS
 ["¿En qué año nació Carmen Laforet?",["1921"],"Carmen Laforet nació el 6 de septiembre de 1921 en Barcelona."],
 ["¿En qué año murió Carmen Laforet?",["2004"],"Carmen Laforet murió en Madrid el 28 de febrero de 2004."],
 ["¿A cuántos años escribió Carmen Laforet Nada?",["22","veintidos","veintidós"],"Laforet escribió Nada a los 22 años."],
@@ -476,7 +504,6 @@ const SA=[
 ["¿En qué año publicó Cristina Cerezales Música Blanca?",["2009"],"Cristina Cerezales publicó Música Blanca en 2009."],
 ["¿En qué año se incorporó España a la ONU?",["1955"],"España se incorporó a la ONU en 1955, impulso del realismo social de los 50."],
 ["¿En qué año inició la novela experimental española?",["1962"],"1962 marca el inicio con Tiempo de silencio de Luis Martín Santos."],
-// NOMBRES Y CONCEPTOS
 ["¿Cómo se llama la protagonista y narradora de Nada?",["andrea","Andrea"],"La protagonista y narradora es Andrea."],
 ["¿Cómo se llama la mejor amiga universitaria de Andrea en Nada?",["ena","Ena"],"Ena es la mejor amiga universitaria de Andrea."],
 ["¿Cómo se llama el tío violinista de Andrea en Nada?",["roman","Román","román"],"Román es el tío violinista de Andrea, figura oscura y manipuladora."],
@@ -496,7 +523,6 @@ const SA=[
 ["¿Quién escribió Los usurpadores, obra del exilio?",["francisco ayala","ayala","Francisco Ayala"],"Los usurpadores es de Francisco Ayala."],
 ["¿Quién escribió El Jarama, ejemplo cumbre del conductismo?",["rafael sanchez ferlosio","sanchez ferlosio","Sánchez Ferlosio","Rafael Sánchez Ferlosio"],"El Jarama es de Rafael Sánchez Ferlosio."],
 ["¿Quién escribió Tiempo de silencio (1962)?",["luis martin santos","martin santos","Luis Martín Santos"],"Tiempo de silencio (1962) fue escrito por Luis Martín Santos."],
-// CONCEPTOS LITERARIOS
 ["¿Cómo se llama la técnica narrativa que solo registra conducta externa y diálogos, sin comentario interno?",["conductismo","Conductismo"],"El conductismo es el máximo objetivismo: solo registra conducta externa y diálogos."],
 ["¿Cómo se llama la corriente literaria que tiene visión cruda y brutal de la realidad con ambientes rurales sórdidos?",["tremendismo","Tremendismo"],"El tremendismo es la corriente de visión cruda y brutal de la realidad con ambientes rurales sórdidos."],
 ["¿Cómo se denomina la técnica descriptiva de Nada que consiste en deformar rasgos de personajes antipáticos comparándolos con animales?",["animalizacion","animalización","Animalización"],"La animalización es el recurso expresionista de degradación de los personajes antipáticos."],
@@ -505,9 +531,7 @@ const SA=[
 ["¿Cómo se llama el tipo de narrador que participa en la historia que narra?",["homodiegetico","homodiegético","Homodiegético"],"El narrador homodiegético participa en la historia que narra, como Andrea en Nada."],
 ["¿Cómo se denomina el recurso narrativo que deja intrigas secundarias sin resolver para mantener el interés?",["elusion narrativa","elusión narrativa","Elusión narrativa"],"La elusión narrativa mantiene el interés mediante intrigas secundarias que no se resuelven del todo."],
 ["¿Cómo se llama la figura retórica que mezcla percepciones de diferentes sentidos?",["sinestesia","Sinestesia"],"La sinestesia mezcla percepciones de diferentes sentidos; es una de las figuras abundantes en Nada."],
-["¿Cómo se llama la corriente de los 50 que solo registra conducta externa y diálogos, cuyo ejemplo cumbre es El Jarama?",["conductismo","Conductismo"],"El conductismo es el máximo objetivismo; El Jarama es su ejemplo cumbre."],
 ["¿Cómo se llama la corriente literaria de los 60 impulsada por García Márquez, Cortázar, Borges y Sábato?",["boom hispanoamericano","boom","Boom hispanoamericano","Boom"],"El Boom hispanoamericano es la corriente impulsada por estos cuatro autores latinoamericanos."],
-// OBRAS CONCRETAS
 ["¿Cuál es el título de la trilogía inacabada cuyo primer tomo es La insolación?",["tres pasos fuera del tiempo","Tres pasos fuera del tiempo"],"Tres pasos fuera del tiempo es la trilogía inacabada de Laforet."],
 ["¿Cuál es el título del segundo tomo de Tres pasos fuera del tiempo, publicado póstumamente?",["al volver la esquina","Al volver la esquina"],"Al volver la esquina es el 2.º tomo de la trilogía, publicado en 2004 póstumamente."],
 ["¿Cómo se titula la correspondencia de Laforet con Sender, publicada en 2003?",["puedo contar contigo","Puedo contar contigo"],"Puedo contar contigo (2003) recoge las 76 cartas entre Laforet y Sender."],
@@ -518,196 +542,435 @@ const SA=[
 ["¿Cuál es el título de la novela de Laforet (1952) con protagonista adolescente inspirada en Las Palmas?",["la isla y los demonios","La isla y los demonios","isla y los demonios"],"La isla y los demonios (1952) tiene protagonista adolescente inspirada en la etapa en Las Palmas."],
 ["¿Cuál es el título de la novela de Laforet (1955) que narra la conversión religiosa de la protagonista?",["la mujer nueva","La mujer nueva","mujer nueva"],"La mujer nueva (1955) narra la conversión religiosa de la protagonista."],
 ["¿Cuál es el título de la obra de Vargas Llosa citada en el documento como parte del Boom?",["la ciudad y los perros","La ciudad y los perros","ciudad y los perros"],"La ciudad y los perros de Mario Vargas Llosa es la obra del Boom mencionada en el documento."],
-// MÁS DATOS
 ["¿En qué curso académico transcurre la acción de Nada?",["1939-1940","1939 1940","curso 1939-1940"],"La acción de Nada transcurre durante el curso académico 1939-1940."],
 ["¿Cuántas partes tiene la estructura de Nada?",["3","tres"],"Nada se divide en tres partes."],
 ["¿Cuántos capítulos tiene Nada en total?",["25","veinticinco","XXV"],"Nada tiene veinticinco (XXV) capítulos."],
 ["¿En qué capítulo aparece la confesión de Margarita sobre la emancipación?",["XIX","19","capitulo XIX","capítulo XIX"],"El capítulo XIX incluye la confesión de Margarita sobre su visión de la emancipación."],
 ["¿En qué capítulos se dan los escasos datos físicos sobre Andrea?",["XIII y XVIII","13 y 18","XIII-XVIII"],"Los escasos datos físicos sobre Andrea aparecen en los capítulos XIII y XVIII."],
-["¿Qué cuatro capítulos junto al XIX incluyen el tema de la emancipación femenina?",["I X XVIII XX XXV","I, X, XVIII, XX, XXV"],"El tema de la emancipación aparece en los capítulos I, X, XVIII, XX y XXV (y el XIX con la confesión de Margarita)."],
-["¿Cuántas partes tiene la trilogía Tres pasos fuera del tiempo según el documento?",["3","tres"],"La trilogía Tres pasos fuera del tiempo tiene tres tomos (aunque queda inacabada)."],
-["¿En qué ciudad y con quién vivieron los abuelos de Laforet (escenario de Nada)?",["barcelona","Barcelona"],"Los abuelos de Laforet vivían en la calle Aribau de Barcelona."],
 ["¿Cuál es la profesión del marido de Laforet, Manuel Cerezales?",["periodista y critico literario","periodista y crítico literario","periodista","crítico literario","critico literario"],"Manuel Cerezales era periodista y crítico literario."],
 ["¿Cuántos años después de nacer Laforet (1921) se trasladó la familia a Las Palmas?",["2","dos"],"Laforet nació en 1921 y el traslado fue en 1923: 2 años después."]
 ];
 
 // ══════════════════════════════════════════════════════
-// ENGINE
+// BANCO DE PREGUNTAS — MODO AUTORES Y OBRAS
 // ══════════════════════════════════════════════════════
 
-const DIFF_CFG={
-  f:{abcd:8,tf:10,sa:2,label:"8 opción múltiple · 10 V/F · 2 escritura"},
-  n:{abcd:10,tf:7,sa:3,label:"10 opción múltiple · 7 V/F · 3 escritura"},
-  d:{abcd:5,tf:5,sa:10,label:"5 opción múltiple · 5 V/F · 10 escritura"}
-};
+const OBRAS_AUTORES = [
+  { autor: "Ramón J. Sender",       obra: "Crónica del alba" },
+  { autor: "Ramón J. Sender",       obra: "Réquiem por un campesino español" },
+  { autor: "Francisco Ayala",       obra: "Los usurpadores" },
+  { autor: "Camilo José Cela",      obra: "La familia de Pascual Duarte" },
+  { autor: "Carmen Laforet",        obra: "Nada" },
+  { autor: "Miguel Delibes",        obra: "La sombra del ciprés es alargada" },
+  { autor: "Camilo José Cela",      obra: "La colmena" },
+  { autor: "Miguel Delibes",        obra: "El camino" },
+  { autor: "Rafael Sánchez Ferlosio", obra: "El Jarama" },
+  { autor: "Luis Martín-Santos",    obra: "Tiempo de silencio" },
+  { autor: "Mario Vargas Llosa",    obra: "La ciudad y los perros" },
+  { autor: "Carmen Laforet",        obra: "La isla y los demonios" },
+  { autor: "Carmen Laforet",        obra: "La mujer nueva" },
+  { autor: "Carmen Laforet",        obra: "La insolación" },
+  { autor: "Carmen Laforet",        obra: "Al volver la esquina" },
+  { autor: "Carmen Laforet",        obra: "Puedo contar contigo" },
+  { autor: "Cristina Cerezales",    obra: "Música Blanca" }
+];
 
-let diff='f', session=[], curr=0, pts=0, done=false;
+function generateObrasSession() {
+  return shuffle(OBRAS_AUTORES.slice()).map(function(entry) {
+    const authorWorks = OBRAS_AUTORES.filter(e => e.autor === entry.autor);
+    const hasMultipleWorks = authorWorks.length > 1;
+    const format = Math.random() < 0.5 ? 'abc3' : 'sa';
+    let direction;
+    if (format === 'sa' && hasMultipleWorks) {
+      direction = 'work_to_author';
+    } else {
+      direction = Math.random() < 0.5 ? 'work_to_author' : 'author_to_work';
+    }
 
-function selDiff(d,btn){
-  diff=d;
-  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('sel'));
-  btn.classList.add('sel');
-  document.getElementById('diffInfo').textContent=DIFF_CFG[d].label;
+    if (format === 'abc3') {
+      if (direction === 'work_to_author') {
+        const pool = [...new Set(OBRAS_AUTORES.filter(e => e.autor !== entry.autor).map(e => e.autor))];
+        const wrongs = shuffle(pool).slice(0, 2);
+        return {
+          type: 'abc3',
+          q: `¿Quién escribió «${entry.obra}»?`,
+          ops: [entry.autor, ...wrongs],
+          correct: entry.autor,
+          e: `«${entry.obra}» fue escrita por ${entry.autor}.`
+        };
+      } else {
+        const pool = OBRAS_AUTORES.filter(e => e.autor !== entry.autor).map(e => e.obra);
+        const wrongs = shuffle(pool).slice(0, 2);
+        return {
+          type: 'abc3',
+          q: `¿Cuál de estas obras escribió ${entry.autor}?`,
+          ops: [entry.obra, ...wrongs],
+          correct: entry.obra,
+          e: `${entry.autor} escribió «${entry.obra}».`
+        };
+      }
+    } else {
+      // open answer (sa)
+      if (direction === 'work_to_author') {
+        return {
+          type: 'sa',
+          q: `¿Quién escribió «${entry.obra}»?`,
+          acc: [entry.autor, entry.autor.toLowerCase()],
+          e: `«${entry.obra}» fue escrita por ${entry.autor}.`
+        };
+      } else {
+        // author has single work guaranteed here
+        return {
+          type: 'sa',
+          q: `¿Cuál es la obra de ${entry.autor} que aparece en la lista del temario?`,
+          acc: [entry.obra, entry.obra.toLowerCase()],
+          e: `La obra de ${entry.autor} es «${entry.obra}».`
+        };
+      }
+    }
+  });
 }
 
-function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+// ══════════════════════════════════════════════════════
+// CONFIG Y ESTADO
+// ══════════════════════════════════════════════════════
 
-function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w\s]/g,"").trim();}
+const DIFF_CFG = {
+  f: {abcd:8, tf:10, sa:2, label:"8 opción múltiple · 10 V/F · 2 escritura"},
+  n: {abcd:10, tf:7, sa:3, label:"10 opción múltiple · 7 V/F · 3 escritura"},
+  d: {abcd:5, tf:5, sa:10, label:"5 opción múltiple · 5 V/F · 10 escritura"}
+};
 
-function startQuiz(){
-  const cfg=DIFF_CFG[diff];
-  const asel=shuffle(ABCD).slice(0,cfg.abcd).map(q=>({type:'abcd',q:q[0],ops:q[1],ans:q[2],e:q[3]}));
-  const tsel=shuffle(TF).slice(0,cfg.tf).map(q=>({type:'tf',q:q[0],ans:q[1],e:q[2]}));
-  const ssel=shuffle(SA).slice(0,cfg.sa).map(q=>({type:'sa',q:q[0],acc:q[1],e:q[2]}));
-  session=shuffle([...asel,...tsel,...ssel]);
-  curr=0; pts=0; done=false;
-  document.getElementById('splash').style.display='none';
-  document.getElementById('results').style.display='none';
-  document.getElementById('quiz').style.display='block';
-  document.getElementById('scLive').textContent='0';
+let mode     = 'general';
+let diff     = 'f';
+let session  = [];
+let curr     = 0;
+let pts      = 0;
+let phase    = 'main';   // 'main' | 'retry'
+let incorrects = [];
+let mainScore  = null;   // {pts, total}
+let answered   = false;
+
+// ══════════════════════════════════════════════════════
+// SPLASH HELPERS
+// ══════════════════════════════════════════════════════
+
+function selMode(m, btn) {
+  mode = m;
+  document.querySelectorAll('#modeWrap .diff-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  document.getElementById('generalOpts').style.display = m === 'general' ? 'flex' : 'none';
+  document.getElementById('obrasOpts').style.display   = m === 'obras'   ? 'flex' : 'none';
+}
+
+function selDiff(d, btn) {
+  diff = d;
+  document.querySelectorAll('#diffWrap .diff-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  document.getElementById('diffInfo').textContent = DIFF_CFG[d].label;
+}
+
+// ══════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════
+
+function shuffle(a) {
+  let b = [...a];
+  for (let i = b.length - 1; i > 0; i--) {
+    let j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+}
+
+function norm(s) {
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w\s]/g,"").trim();
+}
+
+// ══════════════════════════════════════════════════════
+// QUIZ INIT
+// ══════════════════════════════════════════════════════
+
+function startQuiz() {
+  // Reset state
+  incorrects = [];
+  pts        = 0;
+  curr       = 0;
+  phase      = 'main';
+  answered   = false;
+  mainScore  = null;
+
+  if (mode === 'obras') {
+    session = generateObrasSession();
+  } else {
+    const cfg  = DIFF_CFG[diff];
+    const asel = shuffle(ABCD).slice(0, cfg.abcd).map(q => ({type:'abcd', q:q[0], ops:q[1], ans:q[2], e:q[3]}));
+    const tsel = shuffle(TF).slice(0, cfg.tf).map(q => ({type:'tf', q:q[0], ans:q[1], e:q[2]}));
+    const ssel = shuffle(SA).slice(0, cfg.sa).map(q => ({type:'sa', q:q[0], acc:q[1], e:q[2]}));
+    session = shuffle([...asel, ...tsel, ...ssel]);
+  }
+
+  document.getElementById('splash').style.display     = 'none';
+  document.getElementById('checkpoint').style.display  = 'none';
+  document.getElementById('results').style.display     = 'none';
+  document.getElementById('quiz').style.display        = 'block';
+  document.getElementById('scLabel').textContent       = 'Puntos: ';
+  document.getElementById('scLive').textContent        = '0';
+  document.getElementById('retryBadge').style.display  = 'none';
   renderQ();
 }
 
-function renderQ(){
-  const q=session[curr], total=session.length;
-  document.getElementById('qCnt').textContent=`${curr+1} / ${total}`;
-  document.getElementById('pf').style.width=`${(curr/total)*100}%`;
-  document.getElementById('btnNext').style.display='none';
-  document.getElementById('rmsg').style.display='none';
-  document.getElementById('rmsg').className='rmsg';
-  document.getElementById('expl').style.display='none';
+// ══════════════════════════════════════════════════════
+// RENDER QUESTION
+// ══════════════════════════════════════════════════════
 
-  const badge=document.getElementById('qBadge');
-  const qText=document.getElementById('qText');
-  const qBody=document.getElementById('qBody');
+function renderQ() {
+  answered = false;
+  const q = session[curr], total = session.length;
+  const retrying = phase === 'retry';
+  document.getElementById('qCnt').textContent = retrying
+    ? `Repaso ${curr+1} / ${total}`
+    : `${curr+1} / ${total}`;
+  document.getElementById('pf').style.width = `${(curr/total)*100}%`;
+  document.getElementById('btnNext').style.display = 'none';
+  document.getElementById('rmsg').style.display    = 'none';
+  document.getElementById('rmsg').className        = 'rmsg';
+  document.getElementById('expl').style.display    = 'none';
+  document.getElementById('retryBadge').style.display = retrying ? 'block' : 'none';
 
-  const dLabel={f:'Fácil',n:'Normal',d:'Difícil'}[diff];
+  const badge = document.getElementById('qBadge');
+  const qText = document.getElementById('qText');
+  const qBody = document.getElementById('qBody');
 
-  if(q.type==='abcd'){
-    badge.textContent='◈ Opción múltiple';
-    qText.textContent=q.q;
-    const wrap=document.createElement('div');
-    wrap.className='opts';
-    const keys=['A','B','C','D'];
-    // shuffle the options but track correct answer text
-    const correctText=q.ops[q.ans];
-    const shuffledOps=shuffle(q.ops.map((o,i)=>o));
-    shuffledOps.forEach((op,i)=>{
-      const isCorr=(op===correctText);
-      const btn=document.createElement('button');
-      btn.className='ob';
-      btn.innerHTML=`<span class="ok">${keys[i]}</span><span>${op}</span>`;
-      if(isCorr) btn.dataset.correct='1';
-      btn.onclick=()=>answerABCD(btn,isCorr,wrap,q);
+  // ── ABCD (4 opciones) y ABC3 (3 opciones) ──
+  if (q.type === 'abcd' || q.type === 'abc3') {
+    badge.textContent = '◈ Opción múltiple';
+    qText.textContent = q.q;
+    const correctText = q.type === 'abcd' ? q.ops[q.ans] : q.correct;
+    const allOps      = q.ops.slice();
+    const keys        = allOps.length >= 4 ? ['A','B','C','D'] : ['A','B','C'];
+    const shuffledOps = shuffle(allOps);
+    const wrap = document.createElement('div');
+    wrap.className = 'opts';
+    shuffledOps.forEach((op, i) => {
+      const isCorr = (op === correctText);
+      const btn = document.createElement('button');
+      btn.className = 'ob';
+      btn.innerHTML = `<span class="ok">${keys[i]}</span><span>${op}</span>`;
+      if (isCorr) btn.dataset.correct = '1';
+      btn.onclick = () => answerABCD(btn, isCorr, wrap, q);
       wrap.appendChild(btn);
     });
-    qBody.innerHTML='';
+    qBody.innerHTML = '';
     qBody.appendChild(wrap);
-  } else if(q.type==='tf'){
-    badge.textContent='◈ Verdadero / Falso';
-    qText.textContent=q.q;
-    qBody.innerHTML=`<div class="tf-w">
+
+  // ── V / F ──
+  } else if (q.type === 'tf') {
+    badge.textContent = '◈ Verdadero / Falso';
+    qText.textContent = q.q;
+    qBody.innerHTML = `<div class="tf-w">
       <button class="tf tv" onclick="answerTF(this,true,${q.ans})">✓ Verdadero</button>
       <button class="tf fv" onclick="answerTF(this,false,${q.ans})">✗ Falso</button>
     </div>`;
+
+  // ── RESPUESTA ABIERTA ──
   } else {
-    badge.textContent='◈ Respuesta escrita';
-    qText.textContent=q.q;
-    qBody.innerHTML=`<div class="sa-w">
+    badge.textContent = '◈ Respuesta escrita';
+    qText.textContent = q.q;
+    qBody.innerHTML = `<div class="sa-w">
       <input class="sa-in" id="saIn" type="text" placeholder="Escribe tu respuesta..." autocomplete="off">
       <button class="btn-sub" onclick="answerSA()">Comprobar</button>
     </div>`;
-    const inp=document.getElementById('saIn');
-    inp.addEventListener('keydown',e=>{if(e.key==='Enter')answerSA();});
-    setTimeout(()=>inp.focus(),50);
+    const inp = document.getElementById('saIn');
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') answerSA(); });
+    setTimeout(() => inp.focus(), 50);
   }
 }
 
-let answered=false;
+// ══════════════════════════════════════════════════════
+// ANSWER HANDLERS
+// ══════════════════════════════════════════════════════
 
-function answerABCD(btn,isCorr,wrap,q){
-  if(answered)return; answered=true;
-  wrap.querySelectorAll('.ob').forEach(b=>b.disabled=true);
-  if(isCorr){btn.classList.add('correct');pts++;}
-  else{
+function answerABCD(btn, isCorr, wrap, q) {
+  if (answered) return;
+  answered = true;
+  wrap.querySelectorAll('.ob').forEach(b => b.disabled = true);
+  if (isCorr) { btn.classList.add('correct'); pts++; }
+  else {
     btn.classList.add('wrong');
-    wrap.querySelectorAll('[data-correct="1"]').forEach(b=>b.classList.add('correct'));
+    wrap.querySelectorAll('[data-correct="1"]').forEach(b => b.classList.add('correct'));
   }
-  showResult(isCorr,q.e);
+  showResult(isCorr, q.e);
 }
 
-function answerTF(btn,chosen,ans){
-  if(answered)return; answered=true;
-  const wrap=btn.parentElement;
-  wrap.querySelectorAll('.tf').forEach(b=>b.disabled=true);
-  const isCorr=(chosen===ans);
-  if(isCorr){btn.classList.add('correct');pts++;}
-  else{
+function answerTF(btn, chosen, ans) {
+  if (answered) return;
+  answered = true;
+  const wrap = btn.parentElement;
+  wrap.querySelectorAll('.tf').forEach(b => b.disabled = true);
+  const isCorr = (chosen === ans);
+  if (isCorr) { btn.classList.add('correct'); pts++; }
+  else {
     btn.classList.add('wrong');
-    wrap.querySelectorAll('.tf').forEach(b=>{
-      if((b.classList.contains('tv')&&ans===true)||(b.classList.contains('fv')&&ans===false))b.classList.add('correct');
+    wrap.querySelectorAll('.tf').forEach(b => {
+      if ((b.classList.contains('tv') && ans === true) || (b.classList.contains('fv') && ans === false))
+        b.classList.add('correct');
     });
   }
-  const q=session[curr];
-  showResult(isCorr,q.e);
+  showResult(isCorr, session[curr].e);
 }
 
-function answerSA(){
-  if(answered)return; answered=true;
-  const inp=document.getElementById('saIn');
-  const val=norm(inp.value);
-  const q=session[curr];
-  const isCorr=q.acc.some(a=>norm(a)===val);
-  inp.disabled=true;
-  inp.className='sa-in '+(isCorr?'ci':'wi');
-  if(isCorr)pts++;
-  else{
-    const hint=document.createElement('div');
-    hint.style.cssText='margin-top:.5rem;font-size:.82rem;color:var(--gold);';
-    hint.textContent='Respuesta: '+q.acc[0];
+function answerSA() {
+  if (answered) return;
+  answered = true;
+  const inp  = document.getElementById('saIn');
+  const val  = norm(inp.value);
+  const q    = session[curr];
+  const isCorr = q.acc.some(a => norm(a) === val);
+  inp.disabled = true;
+  inp.className = 'sa-in ' + (isCorr ? 'ci' : 'wi');
+  if (isCorr) pts++;
+  else {
+    const hint = document.createElement('div');
+    hint.style.cssText = 'margin-top:.5rem;font-size:.82rem;color:var(--gold);';
+    hint.textContent = 'Respuesta: ' + q.acc[0];
     inp.parentElement.appendChild(hint);
   }
-  showResult(isCorr,q.e);
+  showResult(isCorr, q.e);
 }
 
-function showResult(isCorr,expl){
-  const rm=document.getElementById('rmsg');
-  rm.textContent=isCorr?'✓ ¡Correcto!':'✗ Incorrecto';
-  rm.className='rmsg '+(isCorr?'c':'w');
-  rm.style.display='block';
-  document.getElementById('eTxt').textContent=expl;
-  document.getElementById('expl').style.display='block';
-  const btn=document.getElementById('btnNext');
-  btn.style.display='inline-block';
-  btn.textContent=curr<session.length-1?'Siguiente →':'Ver resultados →';
-  document.getElementById('scLive').textContent=pts;
+function showResult(isCorr, expl) {
+  // Track incorrects only during main phase
+  if (!isCorr && phase === 'main') {
+    incorrects.push(session[curr]);
+  }
+  const rm = document.getElementById('rmsg');
+  rm.textContent = isCorr ? '✓ ¡Correcto!' : '✗ Incorrecto';
+  rm.className   = 'rmsg ' + (isCorr ? 'c' : 'w');
+  rm.style.display = 'block';
+  document.getElementById('eTxt').textContent     = expl;
+  document.getElementById('expl').style.display   = 'block';
+  const btn = document.getElementById('btnNext');
+  btn.style.display = 'inline-block';
+  btn.textContent   = curr < session.length - 1 ? 'Siguiente →' : (phase === 'retry' ? 'Ver resultado final →' : 'Ver resultado →');
+  document.getElementById('scLive').textContent = pts;
 }
 
-function nextQ(){
-  answered=false;
+// ══════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════
+
+function nextQ() {
+  answered = false;
   curr++;
-  if(curr>=session.length) showResults();
-  else{renderQ();window.scrollTo({top:0,behavior:'smooth'});}
+  if (curr >= session.length) {
+    if (phase === 'main') {
+      mainScore = { pts: pts, total: session.length };
+      if (incorrects.length > 0) {
+        goCheckpoint();
+      } else {
+        showResults();
+      }
+    } else {
+      // retry complete
+      showResults();
+    }
+  } else {
+    renderQ();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 }
 
-function showResults(){
-  document.getElementById('quiz').style.display='none';
-  const res=document.getElementById('results');
-  res.style.display='flex';
-  const total=session.length;
-  const pct=Math.round((pts/total)*100);
-  document.getElementById('rPct').textContent=pct+'%';
-  document.getElementById('rPct').style.color=pct>=75?'var(--gold)':pct>=50?'#e8a84c':'var(--err)';
-  document.getElementById('rC').textContent=pts;
-  document.getElementById('rW').textContent=total-pts;
-  document.getElementById('rT').textContent=total;
-  const g=pct>=90?'Sobresaliente — Dominas la obra':pct>=75?'Notable — ¡Muy buen trabajo!':pct>=60?'Bien — Sigue repasando':pct>=50?'Suficiente — Hay margen de mejora':'Insuficiente — Vuelve a estudiar el tema';
-  document.getElementById('rGr').textContent=g;
+// ══════════════════════════════════════════════════════
+// CHECKPOINT
+// ══════════════════════════════════════════════════════
+
+function goCheckpoint() {
+  document.getElementById('quiz').style.display = 'none';
+  const cp  = document.getElementById('checkpoint');
+  cp.style.display = 'flex';
+
+  const ms  = mainScore;
+  const pct = Math.round((ms.pts / ms.total) * 100);
+  document.getElementById('cpPct').textContent = pct + '%';
+  document.getElementById('cpPct').style.color = pct >= 75 ? 'var(--gold)' : pct >= 50 ? '#e8a84c' : 'var(--err)';
+  document.getElementById('cpC').textContent   = ms.pts;
+  document.getElementById('cpW').textContent   = ms.total - ms.pts;
+  document.getElementById('cpT').textContent   = ms.total;
+  const n = incorrects.length;
+  document.getElementById('cpMsg').textContent = `Tuviste ${n} pregunta${n > 1 ? 's' : ''} incorrecta${n > 1 ? 's' : ''}. ¡Vamos a repasarlas!`;
+  const g = pct >= 90 ? 'Sobresaliente' : pct >= 75 ? 'Notable' : pct >= 60 ? 'Bien' : pct >= 50 ? 'Suficiente' : 'Insuficiente';
+  document.getElementById('cpGr').textContent = g;
 }
 
-function goSplash(){
-  document.getElementById('results').style.display='none';
-  document.getElementById('splash').style.display='flex';
+function startRetry() {
+  document.getElementById('checkpoint').style.display = 'none';
+  document.getElementById('quiz').style.display       = 'block';
+  phase    = 'retry';
+  session  = incorrects.slice();
+  curr     = 0;
+  pts      = 0;
+  answered = false;
+  document.getElementById('scLabel').textContent = 'Repaso: ';
+  document.getElementById('scLive').textContent  = '0';
+  renderQ();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function skipRetry() {
+  document.getElementById('checkpoint').style.display = 'none';
+  showResults();
+}
+
+// ══════════════════════════════════════════════════════
+// RESULTS
+// ══════════════════════════════════════════════════════
+
+function showResults() {
+  document.getElementById('quiz').style.display        = 'none';
+  document.getElementById('checkpoint').style.display  = 'none';
+  const res = document.getElementById('results');
+  res.style.display = 'flex';
+
+  const ms  = mainScore;
+  const pct = Math.round((ms.pts / ms.total) * 100);
+  document.getElementById('rPct').textContent = pct + '%';
+  document.getElementById('rPct').style.color = pct >= 75 ? 'var(--gold)' : pct >= 50 ? '#e8a84c' : 'var(--err)';
+  document.getElementById('rC').textContent   = ms.pts;
+  document.getElementById('rW').textContent   = ms.total - ms.pts;
+  document.getElementById('rT').textContent   = ms.total;
+
+  // Show/hide the "primera ronda" label
+  document.getElementById('r1Label').style.display = phase === 'retry' ? 'block' : 'none';
+
+  const g = pct >= 90 ? 'Sobresaliente — Dominas la obra'
+          : pct >= 75 ? 'Notable — ¡Muy buen trabajo!'
+          : pct >= 60 ? 'Bien — Sigue repasando'
+          : pct >= 50 ? 'Suficiente — Hay margen de mejora'
+          : 'Insuficiente — Vuelve a estudiar el tema';
+  document.getElementById('rGr').textContent = g;
+
+  // Retry results
+  const retDiv = document.getElementById('retryResultsDiv');
+  if (phase === 'retry') {
+    retDiv.style.display = 'block';
+    document.getElementById('rRC').textContent = pts;
+    document.getElementById('rRW').textContent = session.length - pts;
+    document.getElementById('rRT').textContent = session.length;
+  } else {
+    retDiv.style.display = 'none';
+  }
+}
+
+function goSplash() {
+  document.getElementById('results').style.display    = 'none';
+  document.getElementById('checkpoint').style.display = 'none';
+  document.getElementById('quiz').style.display       = 'none';
+  document.getElementById('splash').style.display     = 'flex';
+  // Reset state for next session
+  phase      = 'main';
+  incorrects = [];
+  mainScore  = null;
 }
 </script>
 </body>
